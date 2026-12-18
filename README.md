@@ -1,10 +1,10 @@
-# FlClash HarmonyOS（原生版）
+# FlClash-for-Harmony（原生版）
 
 | 深色模式图标 | 浅色模式图标 |
 | :---: | :---: |
-| <img src="AppScope/resources/base/media/app_icon.png" width="160" alt="FlClash 深色图标"> | <img src="AppScope/resources/base/media/app_icon_light.png" width="160" alt="FlClash 浅色图标"> |
+| <img src="AppScope/resources/base/media/app_icon.png" width="160" alt="FlClash-for-Harmony 深色图标"> | <img src="AppScope/resources/base/media/app_icon_light.png" width="160" alt="FlClash-for-Harmony 浅色图标"> |
 
-FlClash 的 HarmonyOS NEXT 原生客户端。它不是跨端套壳：界面、Ability 与 VPN 服务直接使用 HarmonyOS Kit 编写，ClashMeta Go 核心通过 NAPI 桥接调用。
+FlClash-for-Harmony 是 HarmonyOS NEXT 原生客户端。它不是跨端套壳：界面、Ability 与 VPN 服务直接使用 HarmonyOS Kit 编写，ClashMeta Go 核心通过 NAPI 桥接调用。
 
 - 平台：HarmonyOS NEXT，SDK API 26 / HarmonyOS 26.0.0。
 - 技术栈：ArkTS + ArkUI + Stage 模型 + `VpnExtensionAbility` + CMake/NAPI。
