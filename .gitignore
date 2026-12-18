@@ -1,0 +1,12 @@
+/.hvigor/
+/.sign/
+/node_modules/
+/oh_modules/
+/.idea/
+/.codegenie/
+/build/
+/entry/.cxx/
+/entry/build/
+/entry/oh_modules/
+/entry/libs/
+*.hap

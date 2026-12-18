@@ -1,0 +1,52 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#FFFFFFFF"
+    },
+    {
+      "name": "splash_background_start",
+      "value": "#FFFFFFFF"
+    },
+    {
+      "name": "splash_background_middle",
+      "value": "#FFF7F9FC"
+    },
+    {
+      "name": "splash_background_end",
+      "value": "#FFE7EFF7"
+    },
+    {
+      "name": "flclash_primary",
+      "value": "#FF007AFF"
+    },
+    {
+      "name": "flclash_primary_variant",
+      "value": "#FF3B5BFF"
+    },
+    {
+      "name": "flclash_background",
+      "value": "#FFF5F6F8"
+    },
+    {
+      "name": "flclash_surface",
+      "value": "#FFFFFFFF"
+    },
+    {
+      "name": "flclash_on_surface",
+      "value": "#FF1C1C1E"
+    },
+    {
+      "name": "flclash_on_surface_secondary",
+      "value": "#FF8E8E93"
+    },
+    {
+      "name": "flclash_success",
+      "value": "#FF34C759"
+    },
+    {
+      "name": "flclash_error",
+      "value": "#FFFF3B30"
+    }
+  ]
+}

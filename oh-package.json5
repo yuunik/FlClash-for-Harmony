@@ -1,0 +1,11 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "flclash",
+  "version": "0.9.5",
+  "description": "FlClash native HarmonyOS client",
+  "main": "",
+  "author": "",
+  "license": "GPL-3.0",
+  "dependencies": {},
+  "devDependencies": {}
+}

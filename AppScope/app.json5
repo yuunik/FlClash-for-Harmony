@@ -1,0 +1,16 @@
+{
+  "app": {
+    "bundleName": "com.follow.clash.ohos",
+    "vendor": "follow",
+    "versionCode": 9500000,
+    "versionName": "0.9.5",
+    "icon": "$media:app_icon",
+    "alternateIcons": [
+      {
+        "name": "light",
+        "icon": "$media:app_icon_light",
+      },
+    ],
+    "label": "$string:app_name"
+  }
+}

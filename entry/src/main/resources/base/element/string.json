@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Clash for Harmony module"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Clash for Harmony main ability"
+    },
+    {
+      "name": "vpn_ability_desc",
+      "value": "Clash for Harmony VPN service"
+    },
+    {
+      "name": "perm_internet_reason",
+      "value": "Used to fetch proxy subscriptions and forward network traffic"
+    },
+    {
+      "name": "perm_network_reason",
+      "value": "Used to display the current network connection status"
+    },
+    {
+      "name": "perm_storage_reason",
+      "value": "Used to persist profiles and settings locally"
+    }
+  ]
+}

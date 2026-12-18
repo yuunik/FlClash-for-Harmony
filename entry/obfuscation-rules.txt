@@ -1,0 +1,6 @@
+# Obfuscation rules for the release build.
+# Keep the ArkTS entry points intact while allowing local symbols to be renamed.
+-enable-property-obfuscation
+-enable-toplevel-obfuscation
+-enable-filename-obfuscation
+-enable-export-obfuscation
