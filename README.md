@@ -79,13 +79,13 @@ ohos/
 
 ### 准备 Go 核心
 
-本仓库不提交 `libflclash_core.so`。请将本仓库作为完整 FlClash 工作区的 `ohos/` 目录，然后从工作区根目录运行：
+本仓库已提交预编译的 `entry/libs/arm64-v8a/libflclash_core.so`，常规构建可直接使用。若需从源码重建，请将本仓库作为完整 FlClash 工作区的 `ohos/` 目录，然后从工作区根目录运行：
 
 ```powershell
 ./ohos/scripts/build_core.ps1 -SdkHome "$env:DEVECO_SDK_HOME"
 ```
 
-Go 不在 `PATH` 时可用 `-GoBin` 指向 HarmonyOS Go fork。脚本会检查 `openharmony/arm64` 目标、调用 OHOS clang/sysroot，并用 `llvm-readelf` 拒绝 `initial-exec` TLS 重定位。产物写入 `entry/libs/arm64-v8a/libflclash_core.so`。若已有从主仓库构建的兼容 `.so`，也可直接放到该路径。
+Go 不在 `PATH` 时可用 `-GoBin` 指向 HarmonyOS Go fork。脚本会检查 `openharmony/arm64` 目标、调用 OHOS clang/sysroot，并用 `llvm-readelf` 拒绝 `initial-exec` TLS 重定位。产物会覆盖 `entry/libs/arm64-v8a/libflclash_core.so`，重建后请一并提交更新后的库文件。
 
 ### 构建 HAP
 
