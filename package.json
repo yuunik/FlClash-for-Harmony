@@ -1,0 +1,18 @@
+{
+  "name": "@yuunik/flclash-for-harmony",
+  "version": "0.9.5",
+  "description": "FlClash-for-Harmony native HarmonyOS client metadata package",
+  "license": "GPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuunik/FlClash-for-Harmony.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "README.md",
+    "oh-package.json5",
+    "AppScope/app.json5"
+  ]
+}
