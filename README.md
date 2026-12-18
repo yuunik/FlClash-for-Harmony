@@ -1,101 +1,103 @@
-# FlClash-for-Harmony（原生版）
+# FlClash-for-Harmony
 
-| 深色模式图标 | 浅色模式图标 |
+> Languages: **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+
+| Dark mode icon | Light mode icon |
 | :---: | :---: |
-| <img src="AppScope/resources/base/media/app_icon.png" width="160" alt="FlClash-for-Harmony 深色图标"> | <img src="AppScope/resources/base/media/app_icon_light.png" width="160" alt="FlClash-for-Harmony 浅色图标"> |
+| <img src="AppScope/resources/base/media/app_icon.png" width="160" alt="FlClash-for-Harmony dark icon"> | <img src="AppScope/resources/base/media/app_icon_light.png" width="160" alt="FlClash-for-Harmony light icon"> |
 
-FlClash-for-Harmony 是 HarmonyOS NEXT 原生客户端。它不是跨端套壳：界面、Ability 与 VPN 服务直接使用 HarmonyOS Kit 编写，ClashMeta Go 核心通过 NAPI 桥接调用。
+FlClash-for-Harmony is a native HarmonyOS NEXT client for FlClash. It is not a cross-platform shell: the UI, abilities, and VPN service are written directly against HarmonyOS kits, and the ClashMeta Go core is reached through an NAPI bridge.
 
-- 平台：HarmonyOS NEXT，SDK API 26 / HarmonyOS 26.0.0。
-- 技术栈：ArkTS + ArkUI + Stage 模型 + `VpnExtensionAbility` + CMake/NAPI。
-- 许可：GPL-3.0（见 `oh-package.json5`）。
+- Platform: HarmonyOS NEXT, SDK API 26 / HarmonyOS 26.0.0.
+- Stack: ArkTS + ArkUI + Stage model + `VpnExtensionAbility` + CMake/NAPI.
+- License: GPL-3.0 (see `oh-package.json5`).
 
-## 功能特性
+## Features
 
-- **原生 VPN 隧道**：通过 `VpnExtensionAbility` 创建 TUN，把 socket protector 回调交给 Go 核心，支持 API 26 授权流程与运行态观察。
-- **配置管理**：导入 URL 订阅、本地文件、YAML 文本或剪贴板内容；切换、更新、删除配置；保存各策略组的节点选择。
-- **代理控制**：策略组标签页/分组列表、节点延迟测试、按延迟或名称排序、隐藏超时节点、卡片尺寸切换。
-- **仪表盘**：实时流量、运行时间、出口信息、出站模式、服务连通性检测、配置切换、内存详情，以及可编辑的卡片布局。
-- **工具箱**：请求追踪、GEOIP/GEOSITE 资源、日志、主题、分应用访问控制、备份还原、高级网络配置、常规设置、开发者诊断与关于页面。
-- **深浅色适配**：应用内配色、系统启动窗、开屏动画与桌面图标均随颜色模式切换；深色保持黑底图标，浅色改为白底图标。
-- **本地数据**：配置、规则数据与节点选择保存在应用沙箱内，不写入系统 VPN 配置列表。
+- **Native VPN tunnel**: creates a TUN through `VpnExtensionAbility`, passes the socket protector callback to the Go core, and supports the API 26 authorization flow and runtime observation.
+- **Profile management**: import URL subscriptions, local files, YAML text, or clipboard content; switch, update, and delete profiles; remember per-group node selections.
+- **Proxy control**: policy-group tabs or grouped lists, node latency tests, sorting by latency or name, hiding timed-out nodes, and card size switching.
+- **Dashboard**: live traffic, uptime, egress information, outbound mode, service connectivity checks, profile switching, memory details, and an editable card layout.
+- **Toolbox**: request tracing, GEOIP/GEOSITE resources, logs, themes, per-app access control, backup and restore, advanced network settings, general settings, developer diagnostics, and an About page.
+- **Dark and light themes**: in-app colors, the system start window, the splash animation, and the launcher icon all follow the color mode. Dark mode keeps the black icon; light mode uses a white-background icon.
+- **Local data**: profiles, rule data, and node selections are stored in the app sandbox and are not written to the system VPN profile list.
 
-## 应用图标与开屏
+## Icons and splash screen
 
-图标与开屏随颜色模式切换：深色模式沿用现有黑底图标与深色渐变开屏；浅色模式仅把中性底色反相为白底，紫蓝图形保持不变，白环改为黑环以保证可见性。
+Icons and the splash screen follow the color mode: dark mode keeps the existing black icon and dark gradient splash; light mode only inverts the neutral background to white, keeps the purple-blue artwork, and changes the white ring to black for visibility.
 
-| 用途 | 深色资源 | 浅色资源 |
+| Purpose | Dark resource | Light resource |
 | :--- | :--- | :--- |
-| 桌面默认图标 | `AppScope/resources/base/media/app_icon.png` | `AppScope/resources/base/media/app_icon_light.png`（备用图标） |
-| Entry 图标 | `entry/src/main/resources/dark/media/app_icon.png` | `entry/src/main/resources/base/media/app_icon.png` |
-| 开屏前景 | `entry/src/main/resources/dark/media/splash_icon.png` | `entry/src/main/resources/base/media/splash_icon.png` |
-| 启动窗底色 | `entry/src/main/resources/dark/element/color.json` | `entry/src/main/resources/base/element/color.json` |
+| Default launcher icon | `AppScope/resources/base/media/app_icon.png` | `AppScope/resources/base/media/app_icon_light.png` (alternate icon) |
+| Entry icon | `entry/src/main/resources/dark/media/app_icon.png` | `entry/src/main/resources/base/media/app_icon.png` |
+| Splash foreground | `entry/src/main/resources/dark/media/splash_icon.png` | `entry/src/main/resources/base/media/splash_icon.png` |
+| Start-window background | `entry/src/main/resources/dark/element/color.json` | `entry/src/main/resources/base/element/color.json` |
 
-桌面图标通过 `bundleManager.setAlternateIcon` 在 API 26 上切换：深色取消备用图标回到默认黑底图标，浅色启用 `light` 备用图标。开屏渐变由 `$r('app.color.splash_background_*')` 驱动，资源限定符自动选择明暗配色。
+The launcher icon switches on API 26 through `bundleManager.setAlternateIcon`: dark mode clears the alternate icon and returns to the default black icon; light mode enables the `light` alternate icon. The splash gradient is driven by `$r('app.color.splash_background_*')`, with resource qualifiers selecting the light or dark palette.
 
-## 目录结构
+## Directory structure
 
 ```text
 ohos/
-├── AppScope/                        应用级配置、图标、名称
-│   ├── app.json5                    包名、版本、默认图标与 alternateIcons
-│   └── resources/                   应用级 base/dark 资源
-├── build-profile.json5              项目构建配置（API 26 / HarmonyOS 26.0.0）
-├── hvigorfile.ts                    项目 hvigor 脚本
-├── hvigor/hvigor-config.json5       hvigor 设置
-├── oh-package.json5                 包信息、版本与许可
-├── scripts/build_core.ps1           交叉编译 OpenHarmony arm64 Go 核心
-└── entry/                           主 HAP 模块
-    ├── build-profile.json5          模块构建配置
-    ├── hvigorfile.ts                模块 hvigor 脚本
-    ├── obfuscation-rules.txt        发布混淆规则
+├── AppScope/                        App-level config, icon, and label
+│   ├── app.json5                    Bundle name, version, default icon, alternateIcons
+│   └── resources/                   App-level base/dark resources
+├── build-profile.json5              Project build config (API 26 / HarmonyOS 26.0.0)
+├── hvigorfile.ts                    Project hvigor script
+├── hvigor/hvigor-config.json5       hvigor settings
+├── oh-package.json5                 Package info, version, and license
+├── scripts/build_core.ps1           Cross-compile the OpenHarmony arm64 Go core
+└── entry/                           Main HAP module
+    ├── build-profile.json5          Module build config
+    ├── hvigorfile.ts                Module hvigor script
+    ├── obfuscation-rules.txt        Release obfuscation rules
     └── src/main/
-        ├── module.json5             Ability、VPN 扩展与权限声明
-        ├── cpp/                     NAPI C++ 桥接与类型声明
+        ├── module.json5             Abilities, VPN extension, and permissions
+        ├── cpp/                     NAPI C++ bridge and type declarations
         │   ├── CMakeLists.txt
-        │   ├── napi_init.cpp        暴露 invokeMethod
+        │   ├── napi_init.cpp        Exposes invokeMethod
         │   └── types/libflclashcore/
         ├── ets/
-        │   ├── entryability/        EntryAbility（UI 入口）
-        │   ├── vpnability/          FlClashVpnAbility（VPN 扩展）
-        │   ├── common/              常量、主题、字形与事件
-        │   ├── model/               数据模型
-        │   ├── core/                CoreBridge、ProfileManager、VpnController
-        │   ├── store/               可观察应用状态
-        │   ├── views/               各页面与组件
-        │   └── pages/Index.ets      底部导航与页面装配
-        └── resources/               字符串、颜色、图标、页面路由与数据文件
+        │   ├── entryability/        EntryAbility (UI entry)
+        │   ├── vpnability/          FlClashVpnAbility (VPN extension)
+        │   ├── common/              Constants, theme, glyphs, and events
+        │   ├── model/               Data models
+        │   ├── core/                CoreBridge, ProfileManager, VpnController
+        │   ├── store/               Observable app state
+        │   ├── views/               Pages and components
+        │   └── pages/Index.ets      Bottom navigation and page assembly
+        └── resources/               Strings, colors, icons, routes, and data files
 ```
 
-## 快速开始
+## Quick start
 
-### 环境要求
+### Requirements
 
-- DevEco Studio，安装 HarmonyOS SDK API 26（HarmonyOS 26.0.0）。
-- 可用的 hvigor 命令行工具（DevEco Studio 自带）。
-- 重建 Go 核心时，还需要：
-  - 完整 FlClash 工作区中的 `core/Clash.Meta` 子模块（FlClash fork）；
-  - 支持 `openharmony/arm64` 的 HarmonyOS Go fork。官方 Go 会产生 `initial-exec` TLS 重定位，HarmonyOS 的 musl 在 `dlopen` 时拒绝加载。
+- DevEco Studio with the HarmonyOS SDK API 26 (HarmonyOS 26.0.0).
+- A working hvigor command-line tool (bundled with DevEco Studio).
+- To rebuild the Go core, additionally:
+  - the `core/Clash.Meta` submodule (FlClash fork) in the full FlClash workspace;
+  - a HarmonyOS Go fork that supports `openharmony/arm64`. Stock Go produces `initial-exec` TLS relocations that HarmonyOS musl refuses when the library is `dlopen`ed.
 
-### 准备 Go 核心
+### Preparing the Go core
 
-本仓库已提交预编译的 `entry/libs/arm64-v8a/libflclash_core.so`，常规构建可直接使用。若需从源码重建，请将本仓库作为完整 FlClash 工作区的 `ohos/` 目录，然后从工作区根目录运行：
+This repository already contains a prebuilt `entry/libs/arm64-v8a/libflclash_core.so`, so a normal build can use it directly. To rebuild from source, place this repository as the `ohos/` directory of the full FlClash workspace and run from the workspace root:
 
 ```powershell
 ./ohos/scripts/build_core.ps1 -SdkHome "$env:DEVECO_SDK_HOME"
 ```
 
-Go 不在 `PATH` 时可用 `-GoBin` 指向 HarmonyOS Go fork。脚本会检查 `openharmony/arm64` 目标、调用 OHOS clang/sysroot，并用 `llvm-readelf` 拒绝 `initial-exec` TLS 重定位。产物会覆盖 `entry/libs/arm64-v8a/libflclash_core.so`，重建后请一并提交更新后的库文件。
+If Go is not on `PATH`, use `-GoBin` to point to the HarmonyOS Go fork. The script checks the `openharmony/arm64` target, invokes the OHOS clang/sysroot, and uses `llvm-readelf` to reject `initial-exec` TLS relocations. The output overwrites `entry/libs/arm64-v8a/libflclash_core.so`; commit the updated library after rebuilding.
 
-### 构建 HAP
+### Building the HAP
 
-在 `ohos/` 目录执行：
+From `ohos/`:
 
 ```bash
 hvigorw --mode module -p module=entry@default -p product=default -p requiredDeviceType=phone assembleHap
 ```
 
-若 `hvigorw` 不在 `PATH`，可调用 DevEco Studio 自带的脚本：
+If `hvigorw` is not on `PATH`, call the script bundled with DevEco Studio:
 
 ```bash
 node <DevEco Studio>/tools/hvigor/bin/hvigorw.js \
@@ -103,67 +105,67 @@ node <DevEco Studio>/tools/hvigor/bin/hvigorw.js \
   -p requiredDeviceType=phone assembleHap
 ```
 
-某些受管环境会拦截 hvigor 守护进程；此时可追加 `--no-daemon`。
+In some managed environments the hvigor daemon is blocked; append `--no-daemon` in that case.
 
-产物为 `entry/build/default/outputs/default/entry-default-unsigned.hap`。签名可使用 DevEco Studio 自动调试签名，或在 `build-profile.json5` 中配置 AppGallery Connect 的签名材料；签名配置不保存在 Git 中。
+The output is `entry/build/default/outputs/default/entry-default-unsigned.hap`. Sign it with DevEco Studio's automatic debug signing, or configure AppGallery Connect signing materials in `build-profile.json5`; signing configuration is not stored in Git.
 
-## 操作指南
+## Operation guide
 
-### 1. 启动与 VPN
+### 1. Launch and VPN
 
-1. 启动后先看到开屏动画，随后进入仪表盘。
-2. 点击仪表盘中的启动按钮，系统弹出 API 26 VPN 授权对话框，确认后状态从 `STARTING` 变为 `RUNNING`。
-3. 停止时再次点击该按钮。核心异常时仪表盘会显示错误分类：配置问题或软件出错。
-4. 顶部状态区可查看出口探测结果、运行时间、运营商/ASN；开发者模式下可进行出口诊断与 GC。
+1. The splash animation appears first, followed by the dashboard.
+2. Tap the start button on the dashboard. The API 26 VPN consent dialog appears; after confirmation the status changes from `STARTING` to `RUNNING`.
+3. Tap the button again to stop. If the core fails, the dashboard shows an error category: profile problem or software error.
+4. The top status area shows the egress probe result, uptime, and carrier/ASN. Developer mode adds egress diagnostics and GC.
 
-### 2. 配置
+### 2. Profiles
 
-1. 切换到“配置”页，点击右上角 `+` 添加配置。
-2. 选择 URL、文本或文件方式导入；也可从剪贴板智能识别订阅链接或 YAML。
-3. 在配置卡片上点“更多”可：设为当前、编辑 YAML、更新远程订阅、复制订阅链接、删除配置。
-4. 卡片上的同步按钮可单独更新订阅；顶部同步按钮更新全部订阅，排序按钮可调整配置顺序。
+1. Open the Profiles tab and tap `+` in the upper-right corner to add a profile.
+2. Import by URL, text, or file; clipboard content can also be recognized as a subscription link or YAML.
+3. Use “More” on a profile card to set it as current, edit YAML, update a remote subscription, copy the subscription link, or delete it.
+4. The card sync button updates a single subscription; the top sync button updates all subscriptions, and the sort button reorders profiles.
 
-### 3. 代理
+### 3. Proxies
 
-1. 切换到“代理”页，顶部标签可切换策略组；设置按钮可切换标签页/分组列表、排序方式、卡片尺寸，并开启“隐藏超时节点”。
-2. 点击节点卡片可切换当前节点；点击延迟标签可单独测试该节点。
-3. 下拉列表或点击闪电按钮可测试分组延迟；定位按钮滚动到当前选中的节点。
-4. 未测速的延迟显示为闪电图标，超时显示“超时”；测速结果不会被后台快照覆盖。
+1. Open the Proxies tab. Top tabs switch policy groups; the settings button switches between tab and grouped-list views, changes sorting and card size, and enables “Hide timed-out nodes”.
+2. Tap a node card to select it; tap its latency label to test only that node.
+3. Pull down the list or tap the bolt button to test a whole group; the locate button scrolls to the currently selected node.
+4. Untested latency shows a bolt icon; timeouts show “Timeout”. Tested results are not overwritten by background snapshots.
 
-### 4. 仪表盘
+### 4. Dashboard
 
-1. 点击右上角编辑按钮进入编辑模式，可隐藏或恢复卡片，完成后点“完成编辑”。
-2. 可查看实时网速、出站模式、当前配置、代理组概要、内网 IP 与核心内存。
-3. 服务连通性卡片可一次性检测多个常用服务；配置卡片可快速切换配置；内存卡片可查看详细占用。
+1. Tap the edit button in the upper-right corner to enter edit mode, hide or restore cards, and tap “Done” when finished.
+2. View live speed, outbound mode, current profile, proxy-group summary, intranet IP, and core memory.
+3. The service connectivity card checks multiple common services at once; the profile card switches profiles quickly; the memory card shows detailed usage.
 
-### 5. 工具
+### 5. Tools
 
-- **请求**：实时连接追踪、命中规则与连接管理。
-- **资源**：GEOIP / GEOSITE 数据库与外部规则集。
-- **日志**：核心日志实时查看与级别过滤。
-- **设置**：主题（跟随系统/浅色/深色、纯黑、主题色、液态玻璃）、分应用访问控制、备份还原、高级网络配置、常规设置、免责声明、开发者模式与关于页面。
+- **Requests**: live connection tracing, matched rules, and connection management.
+- **Resources**: GEOIP / GEOSITE databases and external rule sets.
+- **Logs**: live core logs with level filtering.
+- **Settings**: themes (follow system/light/dark, pure black, accent color, liquid glass), per-app access control, backup and restore, advanced network settings, general settings, disclaimer, developer mode, and the About page.
 
-### 6. 主题与图标
+### 6. Theme and icon
 
-1. 进入“工具 → 主题”选择跟随系统、浅色或深色。
-2. 切换颜色模式会同步应用内配色、启动窗、开屏渐变与桌面图标。
-3. 深色使用黑底图标；浅色使用白底图标，图形主体保持不变。
+1. Open Tools → Theme and choose Follow system, Light, or Dark.
+2. Changing the color mode syncs in-app colors, the start window, the splash gradient, and the launcher icon.
+3. Dark mode uses the black icon; light mode uses the white-background icon. The artwork itself stays the same.
 
-## 代码引用来源
+## Code and source references
 
-- **Go 核心**：ClashMeta / mihomo 的 FlClash fork，源码位于完整工作区的 `core/Clash.Meta`，本仓库通过 `entry/src/main/cpp/napi_init.cpp` 与 `entry/src/main/ets/core/CoreBridge.ets` 调用。上游项目：<https://github.com/MetaCubeX/mihomo>、<https://github.com/chen08209/Clash.Meta>。
-- **主项目**：FlClash 桌面与 Android 客户端，提供产品定义、图标基型与跨平台设计约定：<https://github.com/chen08209/FlClash>。
-- **图标设计**：基于 FlClash 几何标识（紫蓝双斜胶囊 + 天蓝圆点）融合 HarmonyOS 超椭圆容器、空间光感与蓝色横杠；设计记录见 `APP_ICON_DESIGN.md` 与 `DEVELOPMENT.md`。
-- **系统能力**：HarmonyOS SDK / ArkUI / ArkTS、Ability Kit、Network Kit、ArkTS Kit、Performance Analysis Kit、Core File Kit，以及 API 26 沉浸式材质与 `setAlternateIcon`。
-- **数据文件**：`entry/src/main/resources/rawfile/` 中的 `GEOIP.metadb`、`GEOSITE.dat` 与 `cacert.pem` 来自 mihomo/Clash 生态的规则数据与 CA 证书集合。
+- **Go core**: the FlClash fork of ClashMeta / mihomo, located at `core/Clash.Meta` in the full workspace. This repository calls it through `entry/src/main/cpp/napi_init.cpp` and `entry/src/main/ets/core/CoreBridge.ets`. Upstream projects: <https://github.com/MetaCubeX/mihomo>, <https://github.com/chen08209/Clash.Meta>.
+- **Main project**: the FlClash desktop and Android clients, which provide the product definition, icon base, and cross-platform design conventions: <https://github.com/chen08209/FlClash>.
+- **Icon design**: based on the FlClash geometric mark (two purple-blue diagonal capsules plus a sky-blue dot), combined with a HarmonyOS superellipse container, spatial lighting, and a blue bar. Design notes are in `APP_ICON_DESIGN.md` and `DEVELOPMENT.md`.
+- **System capabilities**: HarmonyOS SDK / ArkUI / ArkTS, Ability Kit, Network Kit, ArkTS Kit, Performance Analysis Kit, Core File Kit, plus API 26 immersive materials and `setAlternateIcon`.
+- **Data files**: `GEOIP.metadb`, `GEOSITE.dat`, and `cacert.pem` under `entry/src/main/resources/rawfile/` come from the mihomo/Clash ecosystem rule data and CA certificate collections.
 
-## 鸣谢
+## Acknowledgments
 
-- 感谢 [mihomo](https://github.com/MetaCubeX/mihomo) 与 ClashMeta 社区提供稳定、可扩展的代理核心。
-- 感谢 [FlClash](https://github.com/chen08209/FlClash) 主项目及其贡献者，本移植沿用其产品设计与核心构建约定。
-- 感谢华为 HarmonyOS / OpenHarmony 开发者文档与社区，为 ArkUI 沉浸式材质、VPN 扩展与深浅色资源适配提供参考。
-- 感谢所有在真机上安装、反馈与协助验证 VPN 授权、TUN 建连和深浅色切换的用户。
+- Thanks to [mihomo](https://github.com/MetaCubeX/mihomo) and the ClashMeta community for a stable, extensible proxy core.
+- Thanks to the [FlClash](https://github.com/chen08209/FlClash) main project and its contributors; this port follows its product design and core build conventions.
+- Thanks to the Huawei HarmonyOS / OpenHarmony documentation and community for references on ArkUI immersive materials, the VPN extension, and light/dark resource adaptation.
+- Thanks to everyone who installed the app on a real device and helped verify VPN authorization, TUN setup, and theme switching.
 
-## 许可
+## License
 
-本项目采用 GPL-3.0 许可证分发，详见 `oh-package.json5`。上游核心与数据文件各自遵循其原始许可。
+This project is distributed under the GPL-3.0 license; see `oh-package.json5`. Upstream cores and data files follow their original licenses.
