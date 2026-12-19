@@ -1,3 +1,5 @@
+import { t } from './I18n';
+
 export enum FailureKind {
   Config = 'config',
   Software = 'software',
@@ -40,20 +42,20 @@ export function userFailure(reason: string, detail: string = ''): Failure {
 function prefix(kind: FailureKind): string {
   switch (kind) {
     case FailureKind.Config:
-      return '配置问题：';
+      return t('failure.config');
     case FailureKind.Software:
-      return '软件出错：';
+      return t('failure.software');
     case FailureKind.Permission:
-      return '权限问题：';
+      return t('failure.permission');
     case FailureKind.Network:
-      return '网络问题：';
+      return t('failure.network');
     default:
       return '';
   }
 }
 
 export function formatFailure(failure: Failure): string {
-  const detail = failure.detail.length > 0 ? `（${failure.detail}）` : '';
+  const detail = failure.detail.length > 0 ? t('failure.detail', failure.detail) : '';
   return `${prefix(failure.kind)}${failure.reason}${detail}`;
 }
 
@@ -70,7 +72,7 @@ function looksLikeConfigError(error: string): boolean {
 }
 
 export function failureFromCore(kind: string | undefined, error: string | undefined): Failure {
-  const reason = error === undefined || error.length === 0 ? '核心未提供错误详情' : error;
+  const reason = error === undefined || error.length === 0 ? t('failure.noDetail') : error;
   if (kind === 'config' || (kind === undefined && looksLikeConfigError(reason))) {
     return configFailure(reason);
   }
@@ -92,9 +94,9 @@ export function failureFromException(error: Object, context: string = ''): Failu
     try {
       reason = JSON.stringify(error);
     } catch (_ignored) {
-      reason = '未知异常';
+      reason = t('failure.unknown');
     }
   }
-  const detail = reason.length > 0 ? reason : '未知异常';
+  const detail = reason.length > 0 ? reason : t('failure.unknown');
   return context.length > 0 ? softwareFailure(context, detail) : softwareFailure(detail);
 }

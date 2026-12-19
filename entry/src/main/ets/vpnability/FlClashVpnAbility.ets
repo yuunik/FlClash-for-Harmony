@@ -29,6 +29,7 @@ import { CoreBridge } from '../core/CoreBridge';
 import { ProfileManager } from '../core/ProfileManager';
 import { ProfileInfo } from '../model/Models';
 import { VpnStatusStore } from '../common/VpnStatusStore';
+import { syncLanguage, t } from '../common/I18n';
 
 interface TunStartConfig {
   address: string;
@@ -46,6 +47,11 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
 
   onCreate(want: Want): void {
     hilog.info(LOG_DOMAIN, LOG_TAG, 'FlClashVpnAbility onCreate');
+    try {
+      syncLanguage(this.context.config.language);
+    } catch (err) {
+      syncLanguage();
+    }
     const profilePath = want.parameters?.['profilePath'] as string | undefined;
     this.establish(profilePath);
   }
@@ -73,13 +79,13 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
 
   private async establish(explicitProfilePath?: string): Promise<void> {
     const context = this.context;
-    await VpnStatusStore.publish(VpnState.STARTING, '正在启动 VPN');
+    await VpnStatusStore.publish(VpnState.STARTING, t('vpn.startingStatus'));
     const bridge = CoreBridge.getInstance();
     try {
       const init = bridge.initWithContext(context);
       if (!init.ok) {
         await this.publishFailure(
-          init.failure ?? softwareFailure('Go 核心初始化失败'),
+          init.failure ?? softwareFailure(t('err.coreInit')),
         );
         return;
       }
@@ -87,7 +93,7 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
       const profilePath = this.resolveActiveProfilePath(explicitProfilePath);
       if (profilePath.length === 0) {
         await this.publishFailure(
-          configFailure('未选择配置', '请先导入并启用一份配置'),
+          configFailure(t('diag.noProfile'), t('diag.noProfileDetail')),
         );
         return;
       }
@@ -96,7 +102,7 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
       hilog.info(LOG_DOMAIN, LOG_TAG, `VPN reloadConfig(${profilePath}) -> ${reloaded.ok}`);
       if (!reloaded.ok) {
         await this.publishFailure(
-          reloaded.failure ?? configFailure('配置加载失败'),
+          reloaded.failure ?? configFailure(t('err.configLoad')),
         );
         return;
       }
@@ -186,7 +192,7 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
       try {
         fd = await vpnConnection.create(config);
       } catch (error) {
-        await this.publishFailure(failureFromException(error as Object, '创建 VPN 通道失败'));
+        await this.publishFailure(failureFromException(error as Object, t('vpn.createFailed')));
         return;
       }
       this.vpnConnection = vpnConnection;
@@ -214,7 +220,7 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
           this.vpnConnection = undefined;
           this.tunFd = -1;
           await this.publishFailure(
-            protector.failure ?? softwareFailure('注册 socket protector 失败'),
+            protector.failure ?? softwareFailure(t('core.protectorFailed')),
           );
           return;
         }
@@ -239,15 +245,15 @@ export default class FlClashVpnAbility extends VpnExtensionAbility {
         this.vpnConnection = undefined;
         this.tunFd = -1;
         await this.publishFailure(
-          started.failure ?? softwareFailure('数据通道启动失败'),
+          started.failure ?? softwareFailure(t('core.tunFailed')),
         );
         return;
       }
-      await VpnStatusStore.publish(VpnState.RUNNING, 'VPN 已连接');
+      await VpnStatusStore.publish(VpnState.RUNNING, t('vpn.connected'))
     } catch (error) {
       hilog.error(LOG_DOMAIN, LOG_TAG, `VPN establish failed: ${JSON.stringify(error)}`);
       await this.publishFailure(
-        failureFromException(error as Object, 'VPN 启动失败'),
+        failureFromException(error as Object, t('err.vpnStartFailed')),
       );
     }
   }

@@ -1,6 +1,7 @@
 import { FlGlyph, GlyphName } from '../common/FlGlyphs';
 import { FlTheme, ThemePalette } from '../common/FlTheme';
 import { AppSettings } from '../model/Models';
+import { getLanguage, languageName, t } from '../common/I18n';
 
 @Component
 export struct ToolsView {
@@ -14,18 +15,22 @@ export struct ToolsView {
 
   private themeSummary(): string {
     const modeLabel = this.settings.themeMode === 'dark'
-      ? '深色'
+      ? t('tools.themeDark')
       : this.settings.themeMode === 'light'
-        ? '浅色'
-        : '跟随系统';
-    return this.settings.liquidGlass ? `${modeLabel} · 液态玻璃` : modeLabel;
+        ? t('tools.themeLight')
+        : t('tools.themeSystem');
+    return this.settings.liquidGlass ? t('tools.liquidGlassSuffix', modeLabel) : modeLabel;
   }
 
   private accessControlSummary(): string {
     if (!this.settings.accessControlEnable) {
-      return '未开启';
+      return t('tools.off');
     }
-    return this.settings.accessControlMode === 'whitelist' ? '白名单模式' : '黑名单模式';
+    return this.settings.accessControlMode === 'whitelist' ? t('tools.whitelistMode') : t('tools.blacklistMode');
+  }
+
+  private dnsModeSummary(): string {
+    return this.settings.dnsMode === 'fake-ip' ? t('adv.fakeIp') : t('adv.redirHost');
   }
 
   @Builder
@@ -102,20 +107,20 @@ export struct ToolsView {
     Scroll() {
       Column({ space: 10 }) {
         Column() {
-          this.SectionTitle('更多')
+          this.SectionTitle(t('tools.sectionMore'))
           Column() {
             this.ToolRow(
               GlyphName.Requests,
-              '请求',
-              '实时连接追踪、命中规则与连接管理',
+              t('tools.requests'),
+              t('tools.requestsSubtitle'),
               this.activeConnectionsCount > 0 ? `${this.activeConnectionsCount}` : '',
               'requests',
             )
             this.GroupDivider()
             this.ToolRow(
               GlyphName.Resources,
-              '资源',
-              'GEOIP / GEOSITE 数据库与外部规则集',
+              t('tools.resources'),
+              t('tools.resourcesSubtitle'),
               '',
               'resources',
             )
@@ -123,8 +128,8 @@ export struct ToolsView {
               this.GroupDivider()
               this.ToolRow(
                 GlyphName.Logs,
-                '日志',
-                '核心运行日志实时查看与级别过滤',
+                t('tools.logs'),
+                t('tools.logsSubtitle'),
                 '',
                 'logs',
               )
@@ -138,52 +143,52 @@ export struct ToolsView {
         .width('100%')
 
         Column() {
-          this.SectionTitle('设置')
+          this.SectionTitle(t('tools.sectionSettings'))
           Column() {
             this.ToolRow(
               GlyphName.Language,
-              '语言',
-              '界面显示语言偏好',
-              '简体中文',
+              t('tools.language'),
+              t('tools.languageSubtitle'),
+              languageName(getLanguage()),
               'language',
             )
             this.GroupDivider()
             this.ToolRow(
               GlyphName.Paintbrush,
-              '主题',
-              '深浅色、纯黑模式、主题色与 HarmonyOS 7 材质',
+              t('tools.theme'),
+              t('tools.themeSubtitle'),
               this.themeSummary(),
               'theme',
             )
             this.GroupDivider()
             this.ToolRow(
               GlyphName.AppsList,
-              '访问控制',
-              '基于鸿蒙 VpnConfig 的分应用代理黑白名单',
+              t('tools.accessControl'),
+              t('tools.accessControlSubtitle'),
               this.accessControlSummary(),
               'accessControl',
             )
             this.GroupDivider()
             this.ToolRow(
               GlyphName.CloudSync,
-              '备份与还原',
-              '导出或恢复本地全量配置与节点选择',
+              t('tools.backup'),
+              t('tools.backupSubtitle'),
               '',
               'backup',
             )
             this.GroupDivider()
             this.ToolRow(
               GlyphName.Wrench,
-              '高级配置',
-              '网络栈参数、Fake-IP DNS 与自定义附加规则',
-              this.settings.dnsMode,
+              t('tools.advanced'),
+              t('tools.advancedSubtitle'),
+              this.dnsModeSummary(),
               'advancedConfig',
             )
             this.GroupDivider()
             this.ToolRow(
               GlyphName.Settings,
-              '常规',
-              '混合端口、测速地址、连接策略与日志开关',
+              t('tools.general'),
+              t('tools.generalSubtitle'),
               `:${this.settings.mixedPort}`,
               'generalConfig',
             )
@@ -196,12 +201,12 @@ export struct ToolsView {
         .width('100%')
 
         Column() {
-          this.SectionTitle('其他')
+          this.SectionTitle(t('tools.sectionOther'))
           Column() {
             this.ToolRow(
               GlyphName.Gavel,
-              '免责声明',
-              '软件使用条款与网络安全合规说明',
+              t('tools.disclaimer'),
+              t('tools.disclaimerSubtitle'),
               '',
               'disclaimer',
             )
@@ -209,17 +214,17 @@ export struct ToolsView {
               this.GroupDivider()
               this.ToolRow(
                 GlyphName.Cpu,
-                '开发者模式',
-                '核心运行时诊断、GC 回收与出口探测',
-                '已开启',
+                t('tools.developer'),
+                t('tools.developerSubtitle'),
+                t('tools.on'),
                 'developer',
               )
             }
             this.GroupDivider()
             this.ToolRow(
               GlyphName.Info,
-              '关于',
-              '版本信息、开源协议与 ClashMeta 核心状态',
+              t('tools.about'),
+              t('tools.aboutSubtitle'),
               this.version.length > 0 ? this.version : '',
               'about',
             )

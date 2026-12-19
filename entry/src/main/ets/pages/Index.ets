@@ -1,6 +1,8 @@
+import { common } from '@kit.AbilityKit';
 import { uiMaterial } from '@kit.ArkUI';
 import { FlGlyph, GlyphName } from '../common/FlGlyphs';
 import { FlTheme, ThemePalette } from '../common/FlTheme';
+import { syncLanguage, t } from '../common/I18n';
 import { VpnState } from '../common/Constants';
 import { VpnController } from '../core/VpnController';
 import { AppStateStore } from '../store/AppStateStore';
@@ -36,15 +38,15 @@ const MIN_SPLASH_MS: number = 900;
 interface TabItem {
   key: string;
   index: number;
-  label: string;
+  labelKey: string;
   glyph: GlyphName;
 }
 
 const TAB_ITEMS: TabItem[] = [
-  { key: 'dashboard', index: TAB_DASHBOARD, label: '仪表盘', glyph: GlyphName.Dashboard },
-  { key: 'proxies', index: TAB_PROXIES, label: '代理', glyph: GlyphName.Proxies },
-  { key: 'profiles', index: TAB_PROFILES, label: '配置', glyph: GlyphName.Profiles },
-  { key: 'tools', index: TAB_TOOLS, label: '工具', glyph: GlyphName.Tools },
+  { key: 'dashboard', index: TAB_DASHBOARD, labelKey: 'tab.dashboard', glyph: GlyphName.Dashboard },
+  { key: 'proxies', index: TAB_PROXIES, labelKey: 'tab.proxies', glyph: GlyphName.Proxies },
+  { key: 'profiles', index: TAB_PROFILES, labelKey: 'tab.profiles', glyph: GlyphName.Profiles },
+  { key: 'tools', index: TAB_TOOLS, labelKey: 'tab.tools', glyph: GlyphName.Tools },
 ];
 
 @Entry
@@ -109,6 +111,7 @@ struct Index {
 
   aboutToAppear(): void {
     this.disposed = false;
+    this.applySystemLanguage();
     this.store.addListener(this.stateListener);
     this.syncState();
     if (this.store.isInitialized()) {
@@ -135,6 +138,19 @@ struct Index {
         this.splashExiting = true;
       }, remaining);
     });
+  }
+
+  /** 以 Ability 的 Configuration 为准刷新界面语言，非中英日韩回退英文。 */
+  private applySystemLanguage(): void {
+    try {
+      const context = this.getUIContext().getHostContext() as common.UIAbilityContext | undefined;
+      if (context !== undefined) {
+        syncLanguage(context.config.language);
+        return;
+      }
+    } catch (_err) {
+    }
+    syncLanguage();
   }
 
   aboutToDisappear(): void {
@@ -198,7 +214,7 @@ struct Index {
   private async toggleVpn(): Promise<void> {
     const context = this.store.getContext();
     if (context === undefined) {
-      this.store.setError('应用上下文不可用', true);
+      this.store.setError(t('err.contextUnavailable'), true);
       return;
     }
     const running = this.vpnState === VpnState.RUNNING;
@@ -214,14 +230,14 @@ struct Index {
       this.startWatchdog = setTimeout((): void => {
         this.startWatchdog = -1;
         if (this.vpnState === VpnState.STARTING) {
-          this.store.setError('VPN 启动超时，请重试', true);
+          this.store.setError(t('err.vpnStartTimeoutRetry'), true);
         }
       }, 20000);
       const active = this.store.getCurrentProfile();
       const outcome = await VpnController.start(context, active !== undefined ? active.path : '');
       if (!outcome.ok) {
         this.store.setError(
-          outcome.failure ?? 'VPN 启动失败',
+          outcome.failure ?? t('err.vpnStartFailed'),
           true,
         );
       }
@@ -260,15 +276,15 @@ struct Index {
 
   private topBarTitle(): string {
     if (this.selectedTab === TAB_DASHBOARD) {
-      return this.dashboardEditing ? '编辑仪表盘' : '仪表盘';
+      return this.dashboardEditing ? t('title.dashboardEdit') : t('tab.dashboard');
     }
     if (this.selectedTab === TAB_PROXIES) {
-      return '代理';
+      return t('tab.proxies');
     }
     if (this.selectedTab === TAB_PROFILES) {
-      return '配置';
+      return t('tab.profiles');
     }
-    return '工具';
+    return t('tab.tools');
   }
 
   private tabBarMaterial(): uiMaterial.ImmersiveMaterial | undefined {
@@ -305,7 +321,7 @@ struct Index {
       return;
     }
     this.store.updateAllUrlProfiles().then(() => {
-      this.getUIContext().getPromptAction().showToast({ message: '已更新全部远程订阅', duration: 1600 });
+      this.getUIContext().getPromptAction().showToast({ message: t('toast.allProfilesUpdated'), duration: 1600 });
     });
   }
 
@@ -561,7 +577,7 @@ struct Index {
           },
         })
       }
-      .tabBar(this.TabBarItem(GlyphName.Dashboard, '仪表盘', TAB_DASHBOARD))
+      .tabBar(this.TabBarItem(GlyphName.Dashboard, t('tab.dashboard'), TAB_DASHBOARD))
 
       TabContent() {
         ProxiesView({
@@ -579,7 +595,7 @@ struct Index {
           },
         })
       }
-      .tabBar(this.TabBarItem(GlyphName.Proxies, '代理', TAB_PROXIES))
+      .tabBar(this.TabBarItem(GlyphName.Proxies, t('tab.proxies'), TAB_PROXIES))
 
       TabContent() {
         ProfilesView({
@@ -594,7 +610,7 @@ struct Index {
           },
         })
       }
-      .tabBar(this.TabBarItem(GlyphName.Profiles, '配置', TAB_PROFILES))
+      .tabBar(this.TabBarItem(GlyphName.Profiles, t('tab.profiles'), TAB_PROFILES))
 
       TabContent() {
         ToolsView({
@@ -608,7 +624,7 @@ struct Index {
           },
         })
       }
-      .tabBar(this.TabBarItem(GlyphName.Tools, '工具', TAB_TOOLS))
+      .tabBar(this.TabBarItem(GlyphName.Tools, t('tab.tools'), TAB_TOOLS))
     }
     .barOverlap(this.settings.floatingBar)
     .barFloatingStyle(this.floatingTabBarStyle())
@@ -634,7 +650,7 @@ struct Index {
   private SortSheetBuilder(): void {
     Column({ space: 12 }) {
       Row() {
-        Text('调整配置显示顺序，靠前的配置会优先出现在列表中')
+        Text(t('profiles.sortHint'))
           .fontSize(13)
           .fontColor(this.palette.onSurfaceVariant)
           .layoutWeight(1)
@@ -658,7 +674,7 @@ struct Index {
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
                 if (item.current) {
-                  Text('当前启用')
+                  Text(t('profiles.currentBadge'))
                     .fontSize(11)
                     .fontColor(this.palette.primary)
                 }
@@ -758,7 +774,7 @@ struct Index {
             systemMaterial: FlTheme.sheetMaterial(this.settings.liquidGlass),
             dragBar: true,
             showClose: true,
-            title: { title: '配置排序' },
+            title: { title: t('profiles.sortTitle') },
           })
         }
         .mode(NavigationMode.Stack)

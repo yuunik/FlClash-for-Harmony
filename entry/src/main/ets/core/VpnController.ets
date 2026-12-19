@@ -9,6 +9,7 @@ import {
   softwareFailure,
 } from '../common/Failure';
 import { BUNDLE_NAME, LOG_DOMAIN, LOG_TAG, VpnState } from '../common/Constants';
+import { t } from '../common/I18n';
 import { VpnStatusSnapshot, VpnStatusStore } from '../common/VpnStatusStore';
 
 const VPN_ABILITY: string = 'FlClashVpnAbility';
@@ -72,7 +73,7 @@ export class VpnController {
         authTimer = setTimeout((): void => {
           settle({
             ok: false,
-            failure: softwareFailure('VPN 启动超时', '授权回调未到达且 VPN 扩展未报告已连接'),
+            failure: softwareFailure(t('vpn.timeoutTitle'), t('vpn.timeoutDetail')),
           });
         }, START_TIMEOUT_MS);
       });
@@ -101,7 +102,7 @@ export class VpnController {
       if (result) {
         hilog.info(LOG_DOMAIN, LOG_TAG, 'VPN consent granted; waiting for tunnel status');
       } else {
-        settle({ ok: false, failure: permissionFailure('VPN 授权被拒绝') });
+        settle({ ok: false, failure: permissionFailure(t('vpn.denied')) });
       }
     });
 
@@ -114,7 +115,7 @@ export class VpnController {
       hilog.error(LOG_DOMAIN, LOG_TAG, `VPN start failed: ${JSON.stringify(error)}`);
       settle({
         ok: false,
-        failure: softwareFailure('启动 VPN 扩展失败', JSON.stringify(error)),
+        failure: softwareFailure(t('vpn.startExtensionFailed'), JSON.stringify(error)),
       });
       return await started;
     }

@@ -3,6 +3,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { LOG_DOMAIN, LOG_TAG, MISSION_LABEL } from '../common/Constants';
+import { syncLanguage } from '../common/I18n';
 import { AppStateStore } from '../store/AppStateStore';
 
 export default class EntryAbility extends UIAbility {
@@ -10,6 +11,7 @@ export default class EntryAbility extends UIAbility {
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(LOG_DOMAIN, LOG_TAG, 'EntryAbility onCreate');
+    syncLanguage(this.context.config.language);
     this.context.setMissionLabel(MISSION_LABEL).catch((error: BusinessError) => {
       hilog.error(LOG_DOMAIN, LOG_TAG, `Failed to set mission label: ${JSON.stringify(error)}`);
     });
@@ -35,6 +37,9 @@ export default class EntryAbility extends UIAbility {
   }
 
   onConfigurationUpdate(newConfig: Configuration): void {
+    if (newConfig.language !== undefined && newConfig.language.length > 0) {
+      syncLanguage(newConfig.language);
+    }
     if (newConfig.colorMode !== undefined) {
       const isDark = newConfig.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
       AppStateStore.getInstance().setSystemDark(isDark);

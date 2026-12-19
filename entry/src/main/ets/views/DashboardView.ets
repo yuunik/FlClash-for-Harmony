@@ -7,6 +7,7 @@ import {
   SpeedSparkline,
 } from '../common/FlGlyphs';
 import { FlTheme, OutboundMode, ThemePalette } from '../common/FlTheme';
+import { t } from '../common/I18n';
 import {
   AppSettings,
   ConfigCounts,
@@ -98,18 +99,18 @@ export struct DashboardView {
 
   private statusLabel(): string {
     if (this.vpnState === VpnState.RUNNING) {
-      return '运行中';
+      return t('state.running');
     }
     if (this.vpnState === VpnState.STARTING) {
-      return '连接中';
+      return t('state.connecting');
     }
     if (this.vpnState === VpnState.STOPPING) {
-      return '断开中';
+      return t('state.disconnecting');
     }
     if (this.vpnState === VpnState.FAILED) {
-      return '异常';
+      return t('state.failed');
     }
-    return '未运行';
+    return t('state.stopped');
   }
 
   private statusTone(): ChipTone {
@@ -134,15 +135,15 @@ export struct DashboardView {
 
   private exitIpHeadline(): string {
     if (this.exitInfo.checking && this.exitInfo.ip.length === 0) {
-      return '正在检测出口...';
+      return t('exit.checking');
     }
     if (this.exitInfo.ip.length > 0) {
       return maskIpAddress(this.exitInfo.ip, this.settings.hideIp);
     }
     if (this.vpnState === VpnState.RUNNING) {
-      return '点击检测出口';
+      return t('exit.tapToCheck');
     }
-    return '未连接网络隧道';
+    return t('exit.noTunnel');
   }
 
   private exitSubInfo(): string {
@@ -156,16 +157,17 @@ export struct DashboardView {
       return this.groups[0].now;
     }
     const cur = this.activeProfile();
-    return cur !== undefined ? cur.name : '未选择配置';
+    return cur !== undefined ? cur.name : t('exit.noProfile');
   }
 
-  private serviceSummaryLabel(): string {
+  /** 0=检测中 1=未检测 2=全部可用 3=部分异常 */
+  private serviceSummaryState(): number {
     const top4 = SERVICE_TARGETS.slice(0, 4);
     let checking = 0;
     let okCount = 0;
     let tested = 0;
-    for (const t of top4) {
-      const st = this.services[t.id];
+    for (const item of top4) {
+      const st = this.services[item.id];
       if (st !== undefined) {
         if (st.checking) {
           checking++;
@@ -178,26 +180,46 @@ export struct DashboardView {
       }
     }
     if (checking > 0) {
-      return '检测中';
+      return 0;
     }
     if (tested === 0) {
-      return '点击检测';
+      return 1;
     }
-    if (okCount === tested) {
-      return '全部可用';
+    return okCount === tested ? 2 : 3;
+  }
+
+  private serviceSummaryLabel(): string {
+    const state = this.serviceSummaryState();
+    if (state === 0) {
+      return t('service.checkingChip');
     }
-    return `${tested - okCount} 项异常`;
+    if (state === 1) {
+      return t('service.tapChip');
+    }
+    if (state === 2) {
+      return t('service.allOkChip');
+    }
+    const top4 = SERVICE_TARGETS.slice(0, 4);
+    let okCount = 0;
+    let tested = 0;
+    for (const item of top4) {
+      const st = this.services[item.id];
+      if (st !== undefined && !st.checking && st.status !== 'pending') {
+        tested++;
+        if (st.status === 'ok' || st.status === 'available' || st.status === 'slow') {
+          okCount++;
+        }
+      }
+    }
+    return t('service.abnormalChip', tested - okCount);
   }
 
   private serviceSummaryTone(): ChipTone {
-    const label = this.serviceSummaryLabel();
-    if (label === '全部可用') {
+    const state = this.serviceSummaryState();
+    if (state === 2) {
       return 'ok';
     }
-    if (label === '检测中') {
-      return 'warn';
-    }
-    if (label === '点击检测') {
+    if (state === 1) {
       return 'idle';
     }
     return 'warn';
@@ -221,21 +243,21 @@ export struct DashboardView {
 
   private serviceStateText(state?: ServiceCheckState): string {
     if (state === undefined || state.status === 'pending') {
-      return '待检测';
+      return t('service.pending');
     }
     if (state.checking) {
-      return '检测中...';
+      return t('service.checking');
     }
     if (state.status === 'ok' || state.status === 'available') {
-      return state.delay > 0 ? `${state.delay} ms` : '可用';
+      return state.delay > 0 ? `${state.delay} ms` : t('service.available');
     }
     if (state.status === 'slow') {
-      return state.delay > 0 ? `${state.delay} ms` : '较慢';
+      return state.delay > 0 ? `${state.delay} ms` : t('service.slow');
     }
     if (state.status === 'restricted') {
-      return '区域受限';
+      return t('service.restricted');
     }
-    return '不可达';
+    return t('service.unreachable');
   }
 
   private totalMemoryBytes(): number {
@@ -317,7 +339,7 @@ export struct DashboardView {
             glyphSize: 18,
             color: this.palette.onSurfaceVariant,
           })
-          Text('状态')
+          Text(t('common.status'))
             .fontSize(15)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
@@ -375,13 +397,13 @@ export struct DashboardView {
               if (this.vpnState === VpnState.RUNNING) {
                 this.store.refreshExitInfo();
               } else {
-                showToast(this.getUIContext(), '启动代理后可探测出口 IP', 1800);
+                showToast(this.getUIContext(), t('toast.startProxyFirst'), 1800);
               }
             })
 
             Row({ space: 10 }) {
               Column({ space: 2 }) {
-                Text('运行时间')
+                Text(t('dash.uptime'))
                   .fontSize(11)
                   .fontColor(this.palette.onSurfaceVariant)
                 Text(
@@ -399,7 +421,7 @@ export struct DashboardView {
               .borderRadius(16)
 
               Column({ space: 2 }) {
-                Text(this.exitInfo.org.length > 0 ? '运营商 / ASN' : '当前节点')
+                Text(this.exitInfo.org.length > 0 ? t('dash.ispAsn') : t('dash.currentNode'))
                   .fontSize(11)
                   .fontColor(this.palette.onSurfaceVariant)
                 Text(this.exitSubInfo())
@@ -470,7 +492,7 @@ export struct DashboardView {
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
           .backgroundColor(this.palette.errorContainer)
           .borderRadius(16)
-        } else if (this.statusMessage.length > 0 && this.statusMessage !== 'VPN 已连接') {
+        } else if (this.statusMessage.length > 0 && this.statusMessage !== t('vpn.connected')) {
           Text(this.statusMessage)
             .fontSize(12)
             .fontColor(this.palette.success)
@@ -492,14 +514,14 @@ export struct DashboardView {
   @Builder
   private NetworkSpeedCard(): void {
     Column({ space: 14 }) {
-      this.CardHeader(GlyphName.Speed, '网络速度', false)
+      this.CardHeader(GlyphName.Speed, t('card.networkSpeed'), false)
 
       Row({ space: 12 }) {
         Column() {
           Column({ space: 4 }) {
             Row({ space: 4 }) {
               FlGlyph({ name: GlyphName.ArrowUp, glyphSize: 13, color: this.palette.series2 })
-              Text('上传')
+              Text(t('common.upload'))
                 .fontSize(12)
                 .fontColor(this.palette.onSurfaceVariant)
             }
@@ -508,7 +530,7 @@ export struct DashboardView {
               .fontWeight(FontWeight.Bold)
               .fontColor(this.palette.onSurface)
               .maxLines(1)
-            Text(`总计 ${formatBytes(this.traffic.totalUp)}`)
+            Text(t('dash.total', formatBytes(this.traffic.totalUp)))
               .fontSize(11)
               .fontColor(this.palette.onSurfaceVariant)
               .maxLines(1)
@@ -533,7 +555,7 @@ export struct DashboardView {
           Column({ space: 4 }) {
             Row({ space: 4 }) {
               FlGlyph({ name: GlyphName.ArrowDown, glyphSize: 13, color: this.palette.primary })
-              Text('下载')
+              Text(t('common.download'))
                 .fontSize(12)
                 .fontColor(this.palette.onSurfaceVariant)
             }
@@ -542,7 +564,7 @@ export struct DashboardView {
               .fontWeight(FontWeight.Bold)
               .fontColor(this.palette.onSurface)
               .maxLines(1)
-            Text(`总计 ${formatBytes(this.traffic.totalDown)}`)
+            Text(t('dash.total', formatBytes(this.traffic.totalDown)))
               .fontSize(11)
               .fontColor(this.palette.onSurfaceVariant)
               .maxLines(1)
@@ -609,12 +631,12 @@ export struct DashboardView {
   @Builder
   private OutboundModeCard(): void {
     Column({ space: 14 }) {
-      this.CardHeader(GlyphName.Split, '出站模式', false)
+      this.CardHeader(GlyphName.Split, t('card.outboundMode'), false)
 
       Row({ space: 5 }) {
-        this.ModeSegment('rule', '规则', GlyphName.Rules, 24, 10)
-        this.ModeSegment('global', '全局', GlyphName.Proxies, 10, 10)
-        this.ModeSegment('direct', '直连', GlyphName.Target, 10, 24)
+        this.ModeSegment('rule', t('mode.rule'), GlyphName.Rules, 24, 10)
+        this.ModeSegment('global', t('mode.global'), GlyphName.Proxies, 10, 10)
+        this.ModeSegment('direct', t('mode.direct'), GlyphName.Target, 10, 24)
       }
       .width('100%')
     }
@@ -678,7 +700,7 @@ export struct DashboardView {
     Column({ space: 14 }) {
       Row({ space: 8 }) {
         FlGlyph({ name: GlyphName.Radar, glyphSize: 18, color: this.palette.onSurfaceVariant })
-        Text('服务状态')
+        Text(t('card.serviceStatus'))
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.onSurface)
@@ -732,7 +754,7 @@ export struct DashboardView {
       systemMaterial: FlTheme.sheetMaterial(this.settings.liquidGlass),
       dragBar: true,
       showClose: true,
-      title: { title: '服务连通性检测', subtitle: '经当前代理核心检测 13 项常用服务' },
+      title: { title: t('services.sheetTitle'), subtitle: t('services.sheetSubtitle') },
     })
   }
 
@@ -740,13 +762,13 @@ export struct DashboardView {
   private ServicesSheetBuilder(): void {
     Column({ space: 12 }) {
       Row() {
-        Text(`共 ${SERVICE_TARGETS.length} 项服务`)
+        Text(t('services.count', SERVICE_TARGETS.length))
           .fontSize(13)
           .fontColor(this.palette.onSurfaceVariant)
         Blank()
         Row({ space: 6 }) {
           FlGlyph({ name: GlyphName.Bolt, glyphSize: 15, color: this.palette.onPrimary, filled: true })
-          Text('全部检测')
+          Text(t('services.testAll'))
             .fontSize(13)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onPrimary)
@@ -826,7 +848,7 @@ export struct DashboardView {
     Column({ space: 14 }) {
       Row({ space: 8 }) {
         FlGlyph({ name: GlyphName.Profiles, glyphSize: 18, color: this.palette.onSurfaceVariant })
-        Text('配置')
+        Text(t('card.profiles'))
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.onSurface)
@@ -855,7 +877,7 @@ export struct DashboardView {
 
       Row({ space: 12 }) {
         Column({ space: 4 }) {
-          Text(this.activeProfile()?.name ?? '暂未启用配置')
+          Text(this.activeProfile()?.name ?? t('profiles.noneActive'))
             .fontSize(16)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.palette.onSurface)
@@ -864,7 +886,7 @@ export struct DashboardView {
           Text(
             this.activeProfile() !== undefined
               ? `${sourceTypeLabel(this.activeProfile()!.sourceType)} · ${formatRelativeTime(this.activeProfile()!.updatedAt)}`
-              : '点击前往配置页导入订阅或 YAML',
+              : t('profiles.importHint'),
           )
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
@@ -904,7 +926,7 @@ export struct DashboardView {
             .fontSize(17)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.palette.onSurface)
-          Text('策略组')
+          Text(t('common.groupCount'))
             .fontSize(11)
             .fontColor(this.palette.onSurfaceVariant)
         }
@@ -918,7 +940,7 @@ export struct DashboardView {
             .fontSize(17)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.palette.onSurface)
-          Text('代理节点')
+          Text(t('dash.proxyNodes'))
             .fontSize(11)
             .fontColor(this.palette.onSurfaceVariant)
         }
@@ -932,7 +954,7 @@ export struct DashboardView {
             .fontSize(17)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.palette.onSurface)
-          Text('分流规则')
+          Text(t('common.rules'))
             .fontSize(11)
             .fontColor(this.palette.onSurfaceVariant)
         }
@@ -954,7 +976,7 @@ export struct DashboardView {
       systemMaterial: FlTheme.sheetMaterial(this.settings.liquidGlass),
       dragBar: true,
       showClose: true,
-      title: { title: '切换配置' },
+      title: { title: t('profiles.switchTitle') },
     })
   }
 
@@ -999,7 +1021,7 @@ export struct DashboardView {
   @Builder
   private ProxyGroupsSummaryCard(): void {
     Column({ space: 14 }) {
-      this.CardHeader(GlyphName.NodeGroup, '策略组', true)
+      this.CardHeader(GlyphName.NodeGroup, t('common.groupCount'), true)
 
       Row({ space: 12 }) {
         Column({ space: 4 }) {
@@ -1008,7 +1030,7 @@ export struct DashboardView {
               .fontSize(26)
               .fontWeight(FontWeight.Bold)
               .fontColor(this.palette.onSurface)
-            Text('组可用')
+            Text(t('dash.groupsAvailable'))
               .fontSize(13)
               .fontColor(this.palette.onSurfaceVariant)
               .margin({ top: 6 })
@@ -1016,7 +1038,7 @@ export struct DashboardView {
           Text(
             this.groups.length > 0
               ? `${this.groups[0].name} · ${this.groups[0].now}`
-              : '导入配置后自动生成策略组',
+              : t('dash.groupsImportHint'),
           )
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
@@ -1078,7 +1100,7 @@ export struct DashboardView {
   @Builder
   private ConnectionStatsCard(): void {
     Column({ space: 14 }) {
-      this.CardHeader(GlyphName.Connections, '连接统计', false)
+      this.CardHeader(GlyphName.Connections, t('conn.stats'), false)
 
       Row({ space: 10 }) {
         Column({ space: 4 }) {
@@ -1086,7 +1108,7 @@ export struct DashboardView {
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.palette.primary)
-          Text('活跃连接')
+          Text(t('conn.active'))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
         }
@@ -1103,7 +1125,7 @@ export struct DashboardView {
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.palette.onSurface)
-          Text('分流规则')
+          Text(t('common.rules'))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
         }
@@ -1120,7 +1142,7 @@ export struct DashboardView {
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.palette.onSurface)
-          Text('外部资源')
+          Text(t('dash.externalResources'))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
         }
@@ -1146,7 +1168,7 @@ export struct DashboardView {
     Column({ space: 14 }) {
       Row({ space: 8 }) {
         FlGlyph({ name: GlyphName.Devices, glyphSize: 18, color: this.palette.onSurfaceVariant })
-        Text('局域网 IP')
+        Text(t('lan.ip'))
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.onSurface)
@@ -1163,7 +1185,7 @@ export struct DashboardView {
             const target = this.settings.allowLan
               ? `${this.localIp}:${this.settings.mixedPort}`
               : this.localIp;
-            copyTextToClipboard(this.getUIContext(), target, `已复制 ${target}`);
+            copyTextToClipboard(this.getUIContext(), target, t('toast.copiedValue', target));
           })
         }
       }
@@ -1172,7 +1194,7 @@ export struct DashboardView {
       Text(
         this.localIp.length > 0
           ? (this.settings.allowLan ? `${this.localIp}:${this.settings.mixedPort}` : this.localIp)
-          : '未连接局域网',
+          : t('lan.disconnected'),
       )
         .fontSize(20)
         .fontWeight(FontWeight.Bold)
@@ -1198,11 +1220,11 @@ export struct DashboardView {
         .height(38)
 
         Column({ space: 2 }) {
-          Text('局域网代理共享')
+          Text(t('lan.sharing'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
-          Text(`混合端口 ${this.settings.mixedPort}`)
+          Text(t('dash.mixedPort', this.settings.mixedPort))
             .fontSize(11)
             .fontColor(this.palette.onSurfaceVariant)
         }
@@ -1234,7 +1256,7 @@ export struct DashboardView {
     Column({ space: 12 }) {
       Row({ space: 8 }) {
         FlGlyph({ name: GlyphName.Memory, glyphSize: 18, color: this.palette.onSurfaceVariant })
-        Text('内存信息')
+        Text(t('memory.title'))
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.onSurface)
@@ -1248,7 +1270,7 @@ export struct DashboardView {
         .backgroundColor(this.palette.primarySoft)
         .onClick(() => {
           this.store.releaseMemory().then((freed: number) => {
-            const tip = freed > 0 ? `已释放 ${formatBytes(freed)}` : '已完成核心内存回收';
+            const tip = freed > 0 ? t('memory.freed', formatBytes(freed)) : t('memory.reclaimed');
             showToast(this.getUIContext(), tip, 1800);
           });
         })
@@ -1261,7 +1283,7 @@ export struct DashboardView {
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
           .fontColor(this.palette.onSurface)
-        Text('Go 核心内存占用')
+        Text(t('memory.usageLabel'))
           .fontSize(12)
           .fontColor(this.palette.onSurfaceVariant)
           .margin({ top: 6 })
@@ -1289,13 +1311,13 @@ export struct DashboardView {
       Row({ space: 14 }) {
         Row({ space: 5 }) {
           Circle().width(7).height(7).fill(this.palette.primary)
-          Text(`活跃堆 ${formatBytes(this.memory.heapInuse)}`)
+          Text(t('memory.heapActive', formatBytes(this.memory.heapInuse)))
             .fontSize(11)
             .fontColor(this.palette.onSurfaceVariant)
         }
         Row({ space: 5 }) {
           Circle().width(7).height(7).fill(this.palette.series2)
-          Text(`空闲堆 ${formatBytes(this.memory.heapIdle)}`)
+          Text(t('memory.heapIdle', formatBytes(this.memory.heapIdle)))
             .fontSize(11)
             .fontColor(this.palette.onSurfaceVariant)
         }
@@ -1316,7 +1338,7 @@ export struct DashboardView {
       systemMaterial: FlTheme.sheetMaterial(this.settings.liquidGlass),
       dragBar: true,
       showClose: true,
-      title: { title: '核心内存详情' },
+      title: { title: t('memory.sheetTitle') },
     })
   }
 
@@ -1324,11 +1346,11 @@ export struct DashboardView {
   private MemorySheetBuilder(): void {
     Column({ space: 14 }) {
       Column({ space: 10 }) {
-        this.MemoryRow('总驻留内存 (RSS)', formatBytes(this.totalMemoryBytes()), this.palette.primary)
-        this.MemoryRow('使用中堆内存 (Heap Inuse)', formatBytes(this.memory.heapInuse), this.palette.primary)
-        this.MemoryRow('空闲堆内存 (Heap Idle)', formatBytes(this.memory.heapIdle), this.palette.series2)
-        this.MemoryRow('协程栈内存 (Stack)', formatBytes(this.memory.stackInuse), this.palette.onSurfaceVariant)
-        this.MemoryRow('运行时其他 (Runtime)', formatBytes(this.memory.runtimeOther), this.palette.onSurfaceVariant)
+        this.MemoryRow(t('memory.rss'), formatBytes(this.totalMemoryBytes()), this.palette.primary)
+        this.MemoryRow(t('memory.inuse'), formatBytes(this.memory.heapInuse), this.palette.primary)
+        this.MemoryRow(t('memory.idle'), formatBytes(this.memory.heapIdle), this.palette.series2)
+        this.MemoryRow(t('memory.stack'), formatBytes(this.memory.stackInuse), this.palette.onSurfaceVariant)
+        this.MemoryRow(t('memory.runtime'), formatBytes(this.memory.runtimeOther), this.palette.onSurfaceVariant)
       }
       .width('100%')
       .padding(16)
@@ -1337,7 +1359,7 @@ export struct DashboardView {
 
       Row({ space: 8 }) {
         FlGlyph({ name: GlyphName.Broom, glyphSize: 18, color: this.palette.onPrimary })
-        Text('释放空闲内存 (Force GC)')
+        Text(t('memory.forceGc'))
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.onPrimary)
@@ -1349,7 +1371,7 @@ export struct DashboardView {
       .borderRadius(FlTheme.radiusPill)
       .onClick(() => {
         this.store.releaseMemory().then(() => {
-          showToast(this.getUIContext(), '已执行 Go 核心垃圾回收', 1800);
+          showToast(this.getUIContext(), t('toast.gcDone'), 1800);
         });
       })
     }
@@ -1376,18 +1398,18 @@ export struct DashboardView {
 
   private vpnSubtitle(): string {
     if (this.vpnState === VpnState.RUNNING) {
-      return '已启用';
+      return t('vpn.enabled');
     }
     if (this.vpnState === VpnState.STARTING) {
-      return '正在启动…';
+      return t('vpn.starting');
     }
     if (this.vpnState === VpnState.STOPPING) {
-      return '正在停止…';
+      return t('vpn.stopping');
     }
     if (this.vpnState === VpnState.FAILED) {
-      return '启动失败，点击重试';
+      return t('vpn.failedRetry');
     }
-    return '未启用';
+    return t('vpn.disabled');
   }
 
   private vpnBusy(): boolean {
@@ -1418,7 +1440,7 @@ export struct DashboardView {
       .backgroundColor(this.vpnState === VpnState.RUNNING ? this.palette.primary : this.palette.block)
 
       Column({ space: 2 }) {
-        Text('VPN')
+        Text(t('card.vpn'))
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.onSurface)
@@ -1479,11 +1501,11 @@ export struct DashboardView {
   private DashboardEditorView(): void {
     Column({ space: 14 }) {
       Row() {
-        Text('自定义仪表盘卡片顺序与显示状态')
+        Text(t('dash.customizeHint'))
           .fontSize(13)
           .fontColor(this.palette.onSurfaceVariant)
           .layoutWeight(1)
-        Text('恢复默认')
+        Text(t('common.restoreDefault'))
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.primary)
@@ -1552,7 +1574,7 @@ export struct DashboardView {
       .width('100%')
 
       if (ALL_DASHBOARD_CARDS.some((id: string) => !this.settings.dashboardCards.includes(id))) {
-        Text('已隐藏的卡片')
+        Text(t('dash.hiddenCards'))
           .fontSize(13)
           .fontColor(this.palette.onSurfaceVariant)
           .width('100%')
@@ -1568,7 +1590,7 @@ export struct DashboardView {
                   .fontSize(15)
                   .fontColor(this.palette.onSurface)
                   .layoutWeight(1)
-                Text('添加')
+                Text(t('common.add'))
                   .fontSize(13)
                   .fontWeight(FontWeight.Medium)
                   .fontColor(this.palette.primary)
@@ -1589,7 +1611,7 @@ export struct DashboardView {
 
       Row({ space: 6 }) {
         FlGlyph({ name: GlyphName.Check, glyphSize: 17, color: this.palette.onPrimary })
-        Text('完成编辑')
+        Text(t('dash.doneEditing'))
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.onPrimary)

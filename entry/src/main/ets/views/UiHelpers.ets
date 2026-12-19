@@ -2,6 +2,7 @@ import { pasteboard } from '@kit.BasicServicesKit';
 import { UIContext } from '@kit.ArkUI';
 import { FlGlyph, GlyphName } from '../common/FlGlyphs';
 import { FlTheme, OutboundMode, ThemePalette } from '../common/FlTheme';
+import { t } from '../common/I18n';
 
 export type ChipTone = 'idle' | 'ok' | 'warn' | 'err';
 
@@ -38,19 +39,19 @@ export function formatDurationHms(startedAtMs: number, nowMs: number): string {
 
 export function formatRelativeTime(timestampMs: number): string {
   if (timestampMs <= 0) {
-    return '未知时间';
+    return t('common.unknownTime');
   }
   const diffSec = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000));
   if (diffSec < 60) {
-    return '刚刚更新';
+    return t('time.justNow');
   }
   if (diffSec < 3600) {
-    return `${Math.floor(diffSec / 60)} 分钟前`;
+    return t('time.minutesAgo', Math.floor(diffSec / 60));
   }
   if (diffSec < 86400) {
-    return `${Math.floor(diffSec / 3600)} 小时前`;
+    return t('time.hoursAgo', Math.floor(diffSec / 3600));
   }
-  return `${Math.floor(diffSec / 86400)} 天前`;
+  return t('time.daysAgo', Math.floor(diffSec / 86400));
 }
 
 export function maskIpAddress(ip: string, hide: boolean): string {
@@ -73,46 +74,46 @@ export function maskIpAddress(ip: string, hide: boolean): string {
 
 export function sourceTypeLabel(sourceType: string): string {
   if (sourceType === 'url') {
-    return '远程订阅';
+    return t('source.url');
   }
   if (sourceType === 'file') {
-    return '本地文件';
+    return t('source.file');
   }
-  return '自定义文本';
+  return t('source.text');
 }
 
 export function outboundModeLabel(mode: OutboundMode): string {
   if (mode === 'global') {
-    return '全局';
+    return t('mode.global');
   }
   if (mode === 'direct') {
-    return '直连';
+    return t('mode.direct');
   }
-  return '规则';
+  return t('mode.rule');
 }
 
 export function dashboardCardTitle(cardId: string): string {
   switch (cardId) {
     case 'currentOutbound':
-      return '当前状态与出站';
+      return t('card.currentOutbound');
     case 'networkSpeed':
-      return '网络速度';
+      return t('card.networkSpeed');
     case 'outboundMode':
-      return '出站模式';
+      return t('card.outboundMode');
     case 'vpnButton':
-      return 'VPN';
+      return t('card.vpn');
     case 'serviceStatus':
-      return '服务状态检测';
+      return t('card.serviceStatus');
     case 'profiles':
-      return '当前配置';
+      return t('card.profiles');
     case 'proxyGroups':
-      return '策略组概览';
+      return t('card.proxyGroups');
     case 'connectionStats':
-      return '连接与规则统计';
+      return t('card.connectionStats');
     case 'intranetIp':
-      return '局域网 IP 与共享';
+      return t('card.intranetIp');
     case 'memoryInfo':
-      return '核心内存信息';
+      return t('card.memoryInfo');
     default:
       return cardId;
   }
@@ -125,17 +126,18 @@ export function showToast(uiContext: UIContext, message: string, duration: numbe
   }
 }
 
-export function copyTextToClipboard(uiContext: UIContext, text: string, toastMsg: string = '已复制到剪贴板'): void {
+export function copyTextToClipboard(uiContext: UIContext, text: string, toastMsg?: string): void {
+  const successMessage: string = toastMsg !== undefined && toastMsg.length > 0 ? toastMsg : t('toast.copied');
   try {
     const data = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text);
     const sysBoard = pasteboard.getSystemPasteboard();
     sysBoard.setData(data).then(() => {
-      showToast(uiContext, toastMsg);
+      showToast(uiContext, successMessage);
     }).catch(() => {
-      showToast(uiContext, '复制失败');
+      showToast(uiContext, t('toast.copyFailed'));
     });
   } catch (_err) {
-    showToast(uiContext, '剪贴板不可用');
+    showToast(uiContext, t('toast.clipboardUnavailable'));
   }
 }
 
@@ -280,7 +282,7 @@ export struct TopActionIcon {
 @Component
 export struct NullStatusView {
   @Prop glyph: GlyphName = GlyphName.Profiles;
-  @Prop title: string = '暂无数据';
+  @Prop title: string = '';
   @Prop subtitle: string = '';
   @Prop actionLabel: string = '';
   @Prop palette: ThemePalette = FlTheme.palette(false);
@@ -300,7 +302,7 @@ export struct NullStatusView {
       .borderRadius(22)
       .backgroundColor(this.palette.primarySoft)
 
-      Text(this.title)
+      Text(this.title.length > 0 ? this.title : t('null.default'))
         .fontSize(17)
         .fontWeight(FontWeight.Medium)
         .fontColor(this.palette.onSurface)

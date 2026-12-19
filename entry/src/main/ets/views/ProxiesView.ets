@@ -7,6 +7,7 @@ import {
   ThemePalette,
 } from '../common/FlTheme';
 import { AppSettings, ProxyGroup, ProxyNode, UNTESTED_PROXY_DELAY } from '../model/Models';
+import { t } from '../common/I18n';
 import { AppStateStore } from '../store/AppStateStore';
 import { NullStatusView, SelectionBadge, showToast } from './UiHelpers';
 
@@ -93,7 +94,7 @@ export struct ProxiesView {
     const idx = nodes.findIndex((n: ProxyNode) => n.selected || n.name === g.now);
     if (idx >= 0) {
       this.gridScroller.scrollToIndex(idx, true, ScrollAlign.CENTER);
-      showToast(this.getUIContext(), `已定位至：${nodes[idx].name}`, 1400);
+      showToast(this.getUIContext(), t('toast.locatedTo', nodes[idx].name), 1400);
     }
   }
 
@@ -133,7 +134,7 @@ export struct ProxiesView {
       if (target.length > 0) {
         await this.runGroupTest(target);
       } else {
-        showToast(this.getUIContext(), '展开策略组后下拉即可测速', 1400);
+        showToast(this.getUIContext(), t('proxy.pullHint'), 1400);
       }
     } finally {
       this.pullRefreshing = false;
@@ -153,14 +154,14 @@ export struct ProxiesView {
       }
     }
     if (ok === 0 && timeout === 0) {
-      return `${group.nodes.length} 节点 · 未测速`;
+      return t('proxy.untestedSummary', group.nodes.length);
     }
-    const parts: string[] = [`可用 ${ok}/${group.nodes.length}`];
+    const parts: string[] = [t('proxy.availableRatio', ok, group.nodes.length)];
     if (fastest > 0) {
-      parts.push(`最快 ${fastest} ms`);
+      parts.push(t('proxy.fastest', fastest));
     }
     if (timeout > 0) {
-      parts.push(`超时 ${timeout}`);
+      parts.push(t('proxy.timeoutCount', timeout));
     }
     return parts.join(' · ');
   }
@@ -183,7 +184,7 @@ export struct ProxiesView {
   private SearchHeader(): void {
     Row({ space: 8 }) {
       FlGlyph({ name: GlyphName.Search, glyphSize: 17, color: this.palette.onSurfaceVariant })
-      TextInput({ placeholder: '搜索节点名称或协议类型...', text: this.searchQuery })
+      TextInput({ placeholder: t('proxy.searchPlaceholder'), text: this.searchQuery })
         .layoutWeight(1)
         .height(38)
         .fontSize(14)
@@ -264,7 +265,7 @@ export struct ProxiesView {
               color: this.palette.onSurfaceVariant,
             })
           } else {
-            Text('超时')
+            Text(t('proxy.timeout'))
               .fontSize(11)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.palette.error)
@@ -329,7 +330,7 @@ export struct ProxiesView {
             .backgroundColor(this.palette.primarySoft)
             .borderRadius(FlTheme.radiusPill)
 
-          Text(`当前：${this.currentGroup()!.now}`)
+          Text(t('proxy.current', this.currentGroup()!.now))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
             .maxLines(1)
@@ -344,7 +345,7 @@ export struct ProxiesView {
         .width('100%')
         .padding({ left: 18, right: 18 })
 
-        Refresh({ refreshing: $$this.pullRefreshing, promptText: '松开测试延迟' }) {
+        Refresh({ refreshing: $$this.pullRefreshing, promptText: t('proxy.releaseTest') }) {
           Grid(this.gridScroller) {
             ForEach(
               this.filteredNodes(this.currentGroup()!),
@@ -378,7 +379,7 @@ export struct ProxiesView {
 
   @Builder
   private ListModeContent(): void {
-    Refresh({ refreshing: $$this.pullRefreshing, promptText: '松开测试展开组延迟' }) {
+    Refresh({ refreshing: $$this.pullRefreshing, promptText: t('proxy.releaseTestGroup') }) {
       this.GroupList()
     }
     .width('100%')
@@ -510,16 +511,16 @@ export struct ProxiesView {
   private DisplaySettingsSheetBuilder(): void {
     Column({ space: 16 }) {
       Column({ space: 8 }) {
-        Text('布局样式')
+        Text(t('proxy.layout'))
           .fontSize(13)
           .fontColor(this.palette.onSurfaceVariant)
           .width('100%')
         Row({ space: 8 }) {
-          this.OptionPill('标签页', this.settings.proxiesViewType === 'tab', () => {
+          this.OptionPill(t('proxy.tabs'), this.settings.proxiesViewType === 'tab', () => {
             const next: ProxiesViewType = 'tab';
             this.store.updateSettings({ proxiesViewType: next });
           })
-          this.OptionPill('分组列表', this.settings.proxiesViewType === 'list', () => {
+          this.OptionPill(t('proxy.list'), this.settings.proxiesViewType === 'list', () => {
             const next: ProxiesViewType = 'list';
             this.store.updateSettings({ proxiesViewType: next });
           })
@@ -532,20 +533,20 @@ export struct ProxiesView {
       .borderRadius(22)
 
       Column({ space: 8 }) {
-        Text('节点排序')
+        Text(t('proxy.sort'))
           .fontSize(13)
           .fontColor(this.palette.onSurfaceVariant)
           .width('100%')
         Row({ space: 8 }) {
-          this.OptionPill('默认顺序', this.settings.proxiesSortType === 'none', () => {
+          this.OptionPill(t('proxy.defaultOrder'), this.settings.proxiesSortType === 'none', () => {
             const next: ProxiesSortType = 'none';
             this.store.updateSettings({ proxiesSortType: next });
           })
-          this.OptionPill('按延迟', this.settings.proxiesSortType === 'delay', () => {
+          this.OptionPill(t('proxy.byDelay'), this.settings.proxiesSortType === 'delay', () => {
             const next: ProxiesSortType = 'delay';
             this.store.updateSettings({ proxiesSortType: next });
           })
-          this.OptionPill('按名称', this.settings.proxiesSortType === 'name', () => {
+          this.OptionPill(t('proxy.byName'), this.settings.proxiesSortType === 'name', () => {
             const next: ProxiesSortType = 'name';
             this.store.updateSettings({ proxiesSortType: next });
           })
@@ -558,20 +559,20 @@ export struct ProxiesView {
       .borderRadius(22)
 
       Column({ space: 8 }) {
-        Text('卡片尺寸')
+        Text(t('proxy.cardSize'))
           .fontSize(13)
           .fontColor(this.palette.onSurfaceVariant)
           .width('100%')
         Row({ space: 8 }) {
-          this.OptionPill('宽松', this.settings.proxyCardSize === 'loose', () => {
+          this.OptionPill(t('proxy.loose'), this.settings.proxyCardSize === 'loose', () => {
             const next: ProxyCardSize = 'loose';
             this.store.updateSettings({ proxyCardSize: next });
           })
-          this.OptionPill('标准', this.settings.proxyCardSize === 'standard', () => {
+          this.OptionPill(t('proxy.standard'), this.settings.proxyCardSize === 'standard', () => {
             const next: ProxyCardSize = 'standard';
             this.store.updateSettings({ proxyCardSize: next });
           })
-          this.OptionPill('紧凑', this.settings.proxyCardSize === 'compact', () => {
+          this.OptionPill(t('proxy.compact'), this.settings.proxyCardSize === 'compact', () => {
             const next: ProxyCardSize = 'compact';
             this.store.updateSettings({ proxyCardSize: next });
           })
@@ -585,11 +586,11 @@ export struct ProxiesView {
 
       Row() {
         Column({ space: 2 }) {
-          Text('隐藏超时节点')
+          Text(t('proxy.hideTimeout'))
             .fontSize(15)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
-          Text('测速超时后自动在列表中隐藏不可用节点')
+          Text(t('proxy.hideTimeoutDesc'))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
         }
@@ -626,9 +627,9 @@ export struct ProxiesView {
       if (this.visibleGroups().length === 0) {
         NullStatusView({
           glyph: GlyphName.Proxies,
-          title: '暂无可用策略组',
-          subtitle: '请先在配置页面导入并启用一份有效的 Clash 订阅或 YAML 配置',
-          actionLabel: '前往配置页',
+          title: t('proxies.emptyTitle'),
+          subtitle: t('proxies.emptySubtitle'),
+          actionLabel: t('common.goProfiles'),
           palette: this.palette,
           onAction: () => {
             this.onJumpToProfiles();
@@ -649,7 +650,7 @@ export struct ProxiesView {
       systemMaterial: FlTheme.sheetMaterial(this.settings.liquidGlass),
       dragBar: true,
       showClose: true,
-      title: { title: '代理视图设置' },
+      title: { title: t('proxy.displaySheetTitle') },
     })
   }
 }

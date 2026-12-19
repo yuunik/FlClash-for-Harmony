@@ -12,6 +12,7 @@ import {
   softwareFailure,
 } from '../common/Failure';
 import { CoreMethodName, LOG_DOMAIN, LOG_TAG } from '../common/Constants';
+import { t } from '../common/I18n';
 import {
   AppSettings,
   ConfigCounts,
@@ -116,7 +117,7 @@ export class CoreBridge {
       const failure = this.readLastFailure();
       return {
         ok: false,
-        failure: failure ?? softwareFailure('Go 核心初始化失败'),
+        failure: failure ?? softwareFailure(t('err.coreInit')),
       };
     } catch (error) {
       hilog.error(LOG_DOMAIN, LOG_TAG, `initCore failed: ${JSON.stringify(error)}`);
@@ -206,7 +207,7 @@ export class CoreBridge {
     if (this.isCoreLoaded()) {
       return undefined;
     }
-    return this.readLastFailure() ?? softwareFailure('Go 核心或其 NAPI 接口未完整加载');
+    return this.readLastFailure() ?? softwareFailure(t('core.notLoaded'));
   }
 
   setSocketProtector(protect: (fd: number) => Promise<void>): CoreResult {
@@ -221,7 +222,7 @@ export class CoreBridge {
       }
       return {
         ok: false,
-        failure: softwareFailure('注册 socket protector 失败', '代理流量可能形成回环'),
+        failure: softwareFailure(t('core.protectorFailed'), t('core.protectorLoop')),
       };
     } catch (error) {
       hilog.error(LOG_DOMAIN, LOG_TAG, `setSocketProtector failed: ${JSON.stringify(error)}`);
@@ -245,7 +246,7 @@ export class CoreBridge {
       const failure = this.readLastFailure();
       return {
         ok: false,
-        failure: failure ?? softwareFailure('数据通道启动失败', 'Go 核心未返回错误详情'),
+        failure: failure ?? softwareFailure(t('core.tunFailed'), t('core.noDetail')),
       };
     } catch (error) {
       hilog.error(LOG_DOMAIN, LOG_TAG, `startTun failed: ${JSON.stringify(error)}`);
@@ -368,7 +369,7 @@ export class CoreBridge {
       return raw;
     }
     const failure = this.coreFailure();
-    return failure !== undefined ? `Go 核心不可用：${failure.reason}` : 'Go core not linked';
+    return failure !== undefined ? t('core.unavailable', failure.reason) : t('core.notLinked');
   }
 
   getTraffic(onlyProxy: boolean = false): Traffic {
@@ -459,7 +460,7 @@ export class CoreBridge {
     const failure = this.coreFailure();
     return {
       ok: false,
-      failure: failure ?? softwareFailure('核心未接受节点切换', `${groupName} -> ${proxyName}`),
+      failure: failure ?? softwareFailure(t('core.proxyRejected'), `${groupName} -> ${proxyName}`),
     };
   }
 
@@ -510,7 +511,7 @@ export class CoreBridge {
       const failure = this.coreFailure();
       return {
         ok: false,
-        failure: failure ?? softwareFailure('核心未响应配置加载请求'),
+        failure: failure ?? softwareFailure(t('core.noResponse')),
       };
     }
     try {
@@ -520,11 +521,11 @@ export class CoreBridge {
       }
       return {
         ok: false,
-        failure: failureFromCore(parsed.kind, parsed.error ?? '配置加载失败'),
+        failure: failureFromCore(parsed.kind, parsed.error ?? t('err.configLoad')),
       };
     } catch (error) {
       hilog.warn(LOG_DOMAIN, LOG_TAG, `reloadConfig parse failed: ${JSON.stringify(error)}`);
-      return { ok: false, failure: softwareFailure('核心返回了无法解析的配置加载结果') };
+      return { ok: false, failure: softwareFailure(t('core.badReloadResult')) };
     }
   }
 
@@ -675,14 +676,14 @@ export class CoreBridge {
       ok: false, ip: '', countryCode: '', country: '', org: '', asn: '', delay: 0, error: '',
     };
     if (raw.length === 0) {
-      empty.error = '核心未响应出口探测';
+      empty.error = t('core.exitNoResponse');
       return empty;
     }
     try {
       return JSON.parse(raw) as ExitIpResult;
     } catch (error) {
       hilog.warn(LOG_DOMAIN, LOG_TAG, `probeExitIp parse failed: ${JSON.stringify(error)}`);
-      empty.error = '出口探测结果无法解析';
+      empty.error = t('core.exitBadResult');
       return empty;
     }
   }

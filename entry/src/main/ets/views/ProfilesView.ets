@@ -1,6 +1,7 @@
 import { FlGlyph, GlyphName } from '../common/FlGlyphs';
 import { FlTheme, ThemePalette } from '../common/FlTheme';
 import { AppSettings, ProfileInfo } from '../model/Models';
+import { t } from '../common/I18n';
 import { AppStateStore } from '../store/AppStateStore';
 import {
   copyTextToClipboard,
@@ -47,7 +48,7 @@ export struct ProfilesView {
 
   private async submitUrlImport(): Promise<void> {
     if (this.urlInput.trim().length === 0) {
-      showToast(this.getUIContext(), '请输入有效的订阅链接', 1800);
+      showToast(this.getUIContext(), t('toast.invalidUrl'), 1800);
       return;
     }
     const ok = await this.store.importProfileFromUrl(this.urlInput, this.nameInput);
@@ -60,7 +61,7 @@ export struct ProfilesView {
 
   private submitTextImport(): void {
     if (this.yamlInput.trim().length === 0) {
-      showToast(this.getUIContext(), '配置文本不能为空', 1800);
+      showToast(this.getUIContext(), t('toast.emptyConfig'), 1800);
       return;
     }
     const ok = this.store.importProfileFromText(this.yamlInput, this.nameInput);
@@ -74,7 +75,7 @@ export struct ProfilesView {
   private async importFromClipboardSmart(): Promise<void> {
     const clip = await readTextFromClipboard();
     if (clip.length === 0) {
-      showToast(this.getUIContext(), '剪贴板为空', 1800);
+      showToast(this.getUIContext(), t('toast.clipboardEmpty'), 1800);
       return;
     }
     if (clip.startsWith('http://') || clip.startsWith('https://')) {
@@ -84,7 +85,7 @@ export struct ProfilesView {
       }
       return;
     }
-    const ok = this.store.importProfileFromText(clip, '剪贴板配置');
+    const ok = this.store.importProfileFromText(clip, t('profiles.clipboardName'));
     if (ok) {
       this.showAddSheet = false;
     }
@@ -103,7 +104,7 @@ export struct ProfilesView {
             .height(40)
             .borderRadius(14)
             .backgroundColor(this.palette.primarySoft)
-            Text('选择本地文件')
+            Text(t('profiles.pickFile'))
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.palette.onSurface)
@@ -125,7 +126,7 @@ export struct ProfilesView {
             .height(40)
             .borderRadius(14)
             .backgroundColor(this.palette.primarySoft)
-            Text('剪贴板一键导入')
+            Text(t('profiles.importClipboard'))
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.palette.onSurface)
@@ -141,7 +142,7 @@ export struct ProfilesView {
         .width('100%')
 
         Row({ space: 6 }) {
-          Text('通过 URL 导入')
+          Text(t('profiles.tabUrl'))
             .fontSize(13)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.addTab === 'url' ? this.palette.onPrimary : this.palette.onSurface)
@@ -154,7 +155,7 @@ export struct ProfilesView {
               this.addTab = 'url';
             })
 
-          Text('粘贴 YAML 文本')
+          Text(t('profiles.tabText'))
             .fontSize(13)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.addTab === 'text' ? this.palette.onPrimary : this.palette.onSurface)
@@ -183,7 +184,7 @@ export struct ProfilesView {
                 .onChange((v: string) => {
                   this.urlInput = v;
                 })
-              Text('粘贴')
+              Text(t('common.paste'))
                 .fontSize(13)
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.palette.primary)
@@ -200,7 +201,7 @@ export struct ProfilesView {
             }
             .width('100%')
 
-            TextInput({ placeholder: '备注名称（选填，留空自动识别）', text: this.nameInput })
+            TextInput({ placeholder: t('profiles.namePlaceholder'), text: this.nameInput })
               .width('100%')
               .height(44)
               .fontSize(14)
@@ -216,7 +217,7 @@ export struct ProfilesView {
               if (this.importing) {
                 LoadingProgress().width(18).height(18).color(this.palette.onPrimary)
               }
-              Text(this.importing ? '正在下载并校验订阅...' : '下载并启用订阅')
+              Text(this.importing ? t('profiles.downloading') : t('profiles.downloadEnable'))
                 .fontSize(15)
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.palette.onPrimary)
@@ -239,7 +240,7 @@ export struct ProfilesView {
           .borderRadius(22)
         } else {
           Column({ space: 12 }) {
-            TextInput({ placeholder: '配置名称（如 My Clash Profile）', text: this.nameInput })
+            TextInput({ placeholder: t('profiles.namePlaceholder2'), text: this.nameInput })
               .width('100%')
               .height(44)
               .fontSize(14)
@@ -251,7 +252,7 @@ export struct ProfilesView {
                 this.nameInput = v;
               })
 
-            TextArea({ placeholder: '粘贴完整的 Clash Meta YAML 配置内容...', text: this.yamlInput })
+            TextArea({ placeholder: t('profiles.yamlPlaceholder'), text: this.yamlInput })
               .width('100%')
               .height(150)
               .fontSize(13)
@@ -263,7 +264,7 @@ export struct ProfilesView {
                 this.yamlInput = v;
               })
 
-            Text('保存并加载配置')
+            Text(t('profiles.saveLoad'))
               .fontSize(15)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.palette.onPrimary)
@@ -313,7 +314,7 @@ export struct ProfilesView {
       if (this.targetProfile !== undefined) {
         Column() {
           if (!this.targetProfile.current) {
-            this.ActionRow(GlyphName.CheckCircle, '设为当前启用配置', this.palette.primary, () => {
+            this.ActionRow(GlyphName.CheckCircle, t('profiles.setActive'), this.palette.primary, () => {
               const id = this.targetProfile!.id;
               this.showActionSheet = false;
               this.store.selectProfile(id);
@@ -321,7 +322,7 @@ export struct ProfilesView {
             Divider().color(this.palette.divider).margin({ left: 48 })
           }
 
-          this.ActionRow(GlyphName.Edit, '编辑与查看 YAML 内容', this.palette.onSurface, () => {
+          this.ActionRow(GlyphName.Edit, t('profiles.editYaml'), this.palette.onSurface, () => {
             const id = this.targetProfile!.id;
             this.showActionSheet = false;
             this.onEditProfile(id);
@@ -329,22 +330,22 @@ export struct ProfilesView {
 
           if (this.targetProfile.sourceType === 'url') {
             Divider().color(this.palette.divider).margin({ left: 48 })
-            this.ActionRow(GlyphName.Sync, '立即更新远程订阅', this.palette.onSurface, () => {
+            this.ActionRow(GlyphName.Sync, t('profiles.updateNow'), this.palette.onSurface, () => {
               const id = this.targetProfile!.id;
               this.showActionSheet = false;
               this.store.updateProfile(id);
             })
 
             Divider().color(this.palette.divider).margin({ left: 48 })
-            this.ActionRow(GlyphName.Copy, '复制订阅链接', this.palette.onSurface, () => {
+            this.ActionRow(GlyphName.Copy, t('profiles.copyUrl'), this.palette.onSurface, () => {
               const url = this.targetProfile!.url;
               this.showActionSheet = false;
-              copyTextToClipboard(this.getUIContext(), url, '订阅链接已复制');
+              copyTextToClipboard(this.getUIContext(), url, t('profiles.urlCopied'));
             })
           }
 
           Divider().color(this.palette.divider).margin({ left: 48 })
-          this.ActionRow(GlyphName.Delete, '删除此配置', this.palette.error, () => {
+          this.ActionRow(GlyphName.Delete, t('profiles.delete'), this.palette.error, () => {
             const id = this.targetProfile!.id;
             this.showActionSheet = false;
             this.store.deleteProfile(id);
@@ -457,9 +458,9 @@ export struct ProfilesView {
         if (this.profiles.length === 0) {
           NullStatusView({
             glyph: GlyphName.Profiles,
-            title: '尚未添加任何配置',
-            subtitle: '支持通过远程订阅 URL、本地 YAML 文件、配置文本或剪贴板导入 Clash Meta 配置',
-            actionLabel: '添加配置',
+            title: t('profiles.emptyTitle'),
+            subtitle: t('profiles.emptySubtitle'),
+            actionLabel: t('profiles.add'),
             palette: this.palette,
             onAction: () => {
               this.showAddSheet = true;
@@ -492,7 +493,7 @@ export struct ProfilesView {
         systemMaterial: FlTheme.sheetMaterial(this.settings.liquidGlass),
         dragBar: true,
         showClose: true,
-        title: { title: '添加配置' },
+        title: { title: t('profiles.add') },
       })
     }
     .width('100%')
@@ -503,7 +504,7 @@ export struct ProfilesView {
       systemMaterial: FlTheme.sheetMaterial(this.settings.liquidGlass),
       dragBar: true,
       showClose: true,
-      title: { title: this.targetProfile?.name ?? '配置操作' },
+      title: { title: this.targetProfile?.name ?? t('profiles.actionsTitle') },
     })
   }
 }

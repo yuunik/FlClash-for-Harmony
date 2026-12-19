@@ -7,6 +7,7 @@ import {
   ThemePalette,
 } from '../common/FlTheme';
 import { ProfileManager } from '../core/ProfileManager';
+import { AppLanguage, getLanguage, languageName, t } from '../common/I18n';
 import {
   AccessControlMode,
   AppSettings,
@@ -29,30 +30,32 @@ import {
 } from './UiHelpers';
 
 interface PresetBundleItem {
-  label: string;
+  labelKey: string;
   bundle: string;
 }
 
 const PRESET_BUNDLES: PresetBundleItem[] = [
-  { label: '微信 (鸿蒙版)', bundle: 'com.tencent.wechat' },
-  { label: '支付宝', bundle: 'com.alipay.mobile.client' },
-  { label: '华为浏览器', bundle: 'com.huawei.hmos.browser' },
-  { label: '华为应用市场', bundle: 'com.huawei.hmsapp.appgallery' },
-  { label: '哔哩哔哩', bundle: 'yylx.danmaku.bili' },
-  { label: '抖音', bundle: 'com.ss.hm.ugc.aweme' },
+  { labelKey: 'preset.wechat', bundle: 'com.tencent.wechat' },
+  { labelKey: 'preset.alipay', bundle: 'com.alipay.mobile.client' },
+  { labelKey: 'preset.huaweiBrowser', bundle: 'com.huawei.hmos.browser' },
+  { labelKey: 'preset.appGallery', bundle: 'com.huawei.hmsapp.appgallery' },
+  { labelKey: 'preset.bilibili', bundle: 'yylx.danmaku.bili' },
+  { labelKey: 'preset.douyin', bundle: 'com.ss.hm.ugc.aweme' },
 ];
 
-const DISCLAIMER_CLAUSES: string[] = [
-  '1. 本软件（Clash for Harmony）为基于 Clash.Meta (Mihomo) 协议内核构建的开源跨平台网络代理工具客户端，遵循 GPL-3.0 开源许可协议发布。',
-  '2. 本软件仅提供本地网络流量转发、规则分流与配置管理能力，不内置、不提供、不销售任何代理服务器节点或订阅服务。',
-  '3. 用户需自行导入合法合规的网络配置，并对其所导入配置内容的安全性、合法性及完整性承担全部责任。',
-  '4. 请严格遵守您所在国家或地区的法律法规（包括但不限于《中华人民共和国网络安全法》等相关规定），切勿将本软件用于任何非法用途。',
-  '5. 使用第三方未知节点可能存在流量被记录或中间人攻击风险，建议仅使用受信任的加密传输协议并妥善保管个人敏感数据。',
-  '6. 启用 HarmonyOS 系统级 VPN 扩展服务（VpnExtensionAbility）后，设备全局或指定应用的流量将经由本地虚拟网卡路由。',
-  '7. 开发者不对因网络配置错误、第三方节点故障或不当操作导致的网络连接中断、资费消耗或数据损失承担连带责任。',
-  '8. 本软件所有配置与运行状态均保存在设备本地应用沙箱内，不会在后台收集或上传用户的隐私浏览记录。',
-  '9. 如需分流国内直连应用，建议使用“规则模式”或在“访问控制”中配置鸿蒙应用黑白名单。',
-  '10. 继续使用本软件即视为您已完整阅读、理解并同意上述免责声明条款。',
+const LANGUAGE_ROWS: AppLanguage[] = ['zh', 'en', 'ja', 'ko'];
+
+const DISCLAIMER_KEYS: string[] = [
+  'disclaimer.1',
+  'disclaimer.2',
+  'disclaimer.3',
+  'disclaimer.4',
+  'disclaimer.5',
+  'disclaimer.6',
+  'disclaimer.7',
+  'disclaimer.8',
+  'disclaimer.9',
+  'disclaimer.10',
 ];
 
 @Component
@@ -119,35 +122,35 @@ export struct ToolsSubPageHost {
 
   private pageTitle(): string {
     if (this.route.startsWith('profileEditor:')) {
-      return '编辑 YAML 配置';
+      return t('page.editYaml');
     }
     switch (this.route) {
       case 'requests':
-        return '请求与规则';
+        return t('page.requests');
       case 'resources':
-        return '资源管理';
+        return t('page.resources');
       case 'logs':
-        return '核心日志';
+        return t('page.logs');
       case 'language':
-        return '语言';
+        return t('page.language');
       case 'theme':
-        return '主题与外观';
+        return t('page.theme');
       case 'accessControl':
-        return '访问控制';
+        return t('page.accessControl');
       case 'backup':
-        return '备份与还原';
+        return t('page.backup');
       case 'advancedConfig':
-        return '高级配置';
+        return t('page.advanced');
       case 'generalConfig':
-        return '常规设置';
+        return t('page.general');
       case 'disclaimer':
-        return '免责声明';
+        return t('page.disclaimer');
       case 'developer':
-        return '开发者模式';
+        return t('page.developer');
       case 'about':
-        return '关于 Clash for Harmony';
+        return t('page.about');
       default:
-        return '设置';
+        return t('page.settings');
     }
   }
 
@@ -260,7 +263,7 @@ export struct ToolsSubPageHost {
   private RequestsPage(): void {
     Column({ space: 10 }) {
       Row({ space: 8 }) {
-        Text(`活跃连接 (${this.connections.length})`)
+        Text(t('requests.activeTab', `${this.connections.length}`))
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.reqTab === 'connections' ? this.palette.onPrimary : this.palette.onSurface)
@@ -273,7 +276,7 @@ export struct ToolsSubPageHost {
             this.reqTab = 'connections';
           })
 
-        Text(`分流规则 (${this.rules.length})`)
+        Text(t('requests.rulesTab', `${this.rules.length}`))
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.reqTab === 'rules' ? this.palette.onPrimary : this.palette.onSurface)
@@ -296,7 +299,7 @@ export struct ToolsSubPageHost {
         Row({ space: 6 }) {
           FlGlyph({ name: GlyphName.Search, glyphSize: 16, color: this.palette.onSurfaceVariant })
           TextInput({
-            placeholder: this.reqTab === 'connections' ? '搜索域名、IP 或节点链...' : '搜索规则内容或策略...',
+            placeholder: this.reqTab === 'connections' ? t('requests.searchConn') : t('requests.searchRule'),
             text: this.reqSearch,
           })
             .layoutWeight(1)
@@ -315,7 +318,7 @@ export struct ToolsSubPageHost {
         .backgroundColor(this.palette.card)
         .borderRadius(18)
 
-        Text('清 DNS')
+        Text(t('requests.clearDns'))
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.primary)
@@ -324,12 +327,12 @@ export struct ToolsSubPageHost {
           .borderRadius(16)
           .onClick(() => {
             this.store.clearDnsCache().then(() => {
-              showToast(this.getUIContext(), '已清空核心 DNS 缓存', 1600);
+              showToast(this.getUIContext(), t('toast.dnsCleared'), 1600);
             });
           })
 
         if (this.reqTab === 'connections' && this.connections.length > 0) {
-          Text('全关')
+          Text(t('requests.closeAll'))
             .fontSize(12)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.error)
@@ -348,8 +351,8 @@ export struct ToolsSubPageHost {
         if (this.filteredConnections().length === 0) {
           NullStatusView({
             glyph: GlyphName.Requests,
-            title: '当前无活跃连接',
-            subtitle: '启动 VPN 并产生网络请求后，此处将实时展示连接目标与分流链路',
+            title: t('requests.emptyTitle'),
+            subtitle: t('requests.emptySubtitle'),
             palette: this.palette,
           })
         } else {
@@ -427,8 +430,8 @@ export struct ToolsSubPageHost {
         if (this.filteredRules().length === 0) {
           NullStatusView({
             glyph: GlyphName.Rules,
-            title: '暂无分流规则',
-            subtitle: '加载有效配置后即可浏览全部路由规则',
+            title: t('requests.noRules'),
+            subtitle: t('requests.noRulesSubtitle'),
             palette: this.palette,
           })
         } else {
@@ -437,7 +440,7 @@ export struct ToolsSubPageHost {
               ListItem() {
                 Row({ space: 10 }) {
                   Column({ space: 3 }) {
-                    Text(rule.payload.length > 0 ? rule.payload : 'MATCH (全局兜底)')
+                    Text(rule.payload.length > 0 ? rule.payload : t('requests.matchFallback'))
                       .fontSize(14)
                       .fontWeight(FontWeight.Medium)
                       .fontColor(this.palette.onSurface)
@@ -509,7 +512,7 @@ export struct ToolsSubPageHost {
   private geoStatText(filename: string): string {
     const info: GeoFileStat = this.store.getBridge().getGeoFileInfo(filename);
     if (!info.exists) {
-      return '内置就绪';
+      return t('resources.builtinReady');
     }
     return `${formatBytes(info.sizeBytes)} · ${formatRelativeTime(info.mtimeMs)}`;
   }
@@ -518,22 +521,22 @@ export struct ToolsSubPageHost {
   private ResourcesPage(): void {
     Scroll() {
       Column({ space: 14 }) {
-        Text('内置地理数据库与证书')
+        Text(t('resources.geoTitle'))
           .fontSize(13)
           .fontColor(this.palette.onSurfaceVariant)
           .width('100%')
           .padding({ left: 4 })
 
-        this.GeoDataRow('GEOIP.metadb', 'IP 地理位置归属库')
-        this.GeoDataRow('GEOSITE.dat', '域名分类集合数据库')
-        this.GeoDataRow('cacert.pem', 'Mozilla 根证书信任链')
+        this.GeoDataRow('GEOIP.metadb', t('resources.geoIpDesc'))
+        this.GeoDataRow('GEOSITE.dat', t('resources.geoSiteDesc'))
+        this.GeoDataRow('cacert.pem', t('resources.caCertDesc'))
 
         Row() {
-          Text(`外部资源提供者 (${this.providers.length})`)
+          Text(t('resources.providers', `${this.providers.length}`))
             .fontSize(13)
             .fontColor(this.palette.onSurfaceVariant)
           Blank()
-          Text('刷新列表')
+          Text(t('resources.refresh'))
             .fontSize(13)
             .fontColor(this.palette.primary)
             .onClick(() => {
@@ -545,7 +548,7 @@ export struct ToolsSubPageHost {
 
         if (this.providers.length === 0) {
           Column({ space: 6 }) {
-            Text('当前配置未引用外部 Provider')
+            Text(t('resources.none'))
               .fontSize(14)
               .fontColor(this.palette.onSurfaceVariant)
           }
@@ -561,7 +564,7 @@ export struct ToolsSubPageHost {
                   .fontSize(15)
                   .fontWeight(FontWeight.Medium)
                   .fontColor(this.palette.onSurface)
-                Text(`${p.kind === 'rule' ? '规则集' : '节点集'} · ${p.vehicleType} · ${p.count} 条目`)
+                Text(`${p.kind === 'rule' ? t('resources.ruleSet') : t('resources.nodeSet')} · ${p.vehicleType} · ${t('resources.entries', `${p.count}`)}`)
                   .fontSize(12)
                   .fontColor(this.palette.onSurfaceVariant)
               }
@@ -579,7 +582,7 @@ export struct ToolsSubPageHost {
                 this.store.updateResourceProvider(p.name).then((ok: boolean) => {
                   showToast(
                     this.getUIContext(),
-                    ok ? `已更新 ${p.name}` : `更新 ${p.name} 失败`,
+                    ok ? t('toast.updated', p.name) : t('toast.updateFailed', p.name),
                   );
                 });
               })
@@ -605,7 +608,7 @@ export struct ToolsSubPageHost {
       Row({ space: 8 }) {
         Row({ space: 6 }) {
           FlGlyph({ name: GlyphName.Search, glyphSize: 16, color: this.palette.onSurfaceVariant })
-          TextInput({ placeholder: '搜索日志关键字...', text: this.logSearch })
+          TextInput({ placeholder: t('logs.search'), text: this.logSearch })
             .layoutWeight(1)
             .height(38)
             .fontSize(13)
@@ -622,7 +625,7 @@ export struct ToolsSubPageHost {
         .backgroundColor(this.palette.card)
         .borderRadius(18)
 
-        Text('复制')
+        Text(t('common.copy'))
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.primary)
@@ -633,10 +636,10 @@ export struct ToolsSubPageHost {
             const text = this.filteredLogs()
               .map((l: LogEntry) => `[${l.level}] ${l.payload}`)
               .join('\n');
-            copyTextToClipboard(this.getUIContext(), text, '日志已复制');
+            copyTextToClipboard(this.getUIContext(), text, t('toast.logsCopied'));
           })
 
-        Text('清空')
+        Text(t('common.clear'))
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.error)
@@ -653,7 +656,7 @@ export struct ToolsSubPageHost {
       Scroll() {
         Row({ space: 8 }) {
           ForEach(['all', 'info', 'warning', 'error', 'debug'], (lv: string) => {
-            Text(lv === 'all' ? '全部' : lv.toUpperCase())
+            Text(lv === 'all' ? t('logs.all') : lv.toUpperCase())
               .fontSize(12)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.logLevelFilter === lv ? this.palette.onPrimary : this.palette.onSurface)
@@ -674,8 +677,8 @@ export struct ToolsSubPageHost {
       if (this.filteredLogs().length === 0) {
         NullStatusView({
           glyph: GlyphName.Logs,
-          title: '暂无核心日志',
-          subtitle: '运行代理或切换节点后，Go 核心产生的日志将在此处滚动输出',
+          title: t('logs.emptyTitle'),
+          subtitle: t('logs.emptySubtitle'),
           palette: this.palette,
         })
       } else {
@@ -722,32 +725,70 @@ export struct ToolsSubPageHost {
 
   @Builder
   private LanguagePage(): void {
-    Column({ space: 12 }) {
-      Column() {
-        Row({ space: 12 }) {
-          Column({ space: 2 }) {
-            Text('简体中文 (跟随系统)')
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(this.palette.onSurface)
-            Text('HarmonyOS 原生中文界面')
-              .fontSize(12)
-              .fontColor(this.palette.onSurfaceVariant)
-          }
-          .alignItems(HorizontalAlign.Start)
-          .layoutWeight(1)
-
-          SelectionBadge({ badgeSize: 22, color: this.palette.primary, fgColor: this.palette.onPrimary })
+    Scroll() {
+      Column({ space: 14 }) {
+        Column({ space: 6 }) {
+          Text(t('language.current'))
+            .fontSize(12)
+            .fontColor(this.palette.onSurfaceVariant)
+            .width('100%')
+          Text(languageName(getLanguage()))
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(this.palette.onSurface)
+            .width('100%')
+          Text(t('language.systemDesc'))
+            .fontSize(12)
+            .fontColor(this.palette.onSurfaceVariant)
+            .lineHeight(18)
+            .width('100%')
+            .margin({ top: 2 })
         }
         .width('100%')
         .padding(16)
+        .backgroundColor(this.palette.card)
+        .borderRadius(FlTheme.radiusListGroup)
+
+        Column({ space: 10 }) {
+          Text(t('language.supported'))
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.palette.onSurface)
+            .width('100%')
+
+          ForEach(LANGUAGE_ROWS, (lang: AppLanguage) => {
+            Row({ space: 12 }) {
+              Text(languageName(lang))
+                .fontSize(15)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(this.palette.onSurface)
+                .layoutWeight(1)
+              if (getLanguage() === lang) {
+                SelectionBadge({ badgeSize: 22, color: this.palette.primary, fgColor: this.palette.onPrimary })
+              }
+            }
+            .width('100%')
+            .padding({ top: 6, bottom: 6 })
+          }, (lang: AppLanguage) => lang)
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor(this.palette.card)
+        .borderRadius(FlTheme.radiusListGroup)
+
+        Text(t('language.fallbackNote'))
+          .fontSize(12)
+          .fontColor(this.palette.onSurfaceVariant)
+          .lineHeight(18)
+          .width('100%')
+          .padding({ left: 4, right: 4 })
       }
       .width('100%')
-      .backgroundColor(this.palette.card)
-      .borderRadius(FlTheme.radiusListGroup)
+      .padding({ left: 16, right: 16, top: 8, bottom: 32 })
     }
     .width('100%')
-    .padding(16)
+    .height('100%')
+    .scrollBar(BarState.Off)
   }
 
   @Builder
@@ -771,15 +812,15 @@ export struct ToolsSubPageHost {
     Scroll() {
       Column({ space: 14 }) {
         Column({ space: 12 }) {
-          Text('外观模式')
+          Text(t('theme.appearance'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
             .width('100%')
           Row({ space: 8 }) {
-            this.ThemeModeButton('system', '跟随系统')
-            this.ThemeModeButton('light', '浅色模式')
-            this.ThemeModeButton('dark', '深色模式')
+            this.ThemeModeButton('system', t('theme.system'))
+            this.ThemeModeButton('light', t('theme.light'))
+            this.ThemeModeButton('dark', t('theme.dark'))
           }
           .width('100%')
         }
@@ -789,7 +830,7 @@ export struct ToolsSubPageHost {
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 12 }) {
-          Text('主题强调色')
+          Text(t('theme.accent'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
@@ -827,8 +868,8 @@ export struct ToolsSubPageHost {
 
         Column() {
           this.SwitchItem(
-            '纯黑深色模式 (AMOLED)',
-            '深色模式下使用 #000000 纯黑背景降低功耗',
+            t('theme.pureBlack'),
+            t('theme.pureBlackDesc'),
             this.settings.pureBlack,
             (v: boolean) => {
               this.store.updateSettings({ pureBlack: v });
@@ -836,8 +877,8 @@ export struct ToolsSubPageHost {
           )
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
           this.SwitchItem(
-            'HarmonyOS 7 悬浮胶囊导航栏',
-            '启用悬浮胶囊底栏；关闭则切换为贴底导航栏',
+            t('theme.floatingBar'),
+            t('theme.floatingBarDesc'),
             this.settings.floatingBar,
             (v: boolean) => {
               this.store.updateSettings({ floatingBar: v });
@@ -845,8 +886,8 @@ export struct ToolsSubPageHost {
           )
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
           this.SwitchItem(
-            'HarmonyOS 7 沉浸式液态玻璃材质',
-            '使用 ImmersiveMaterial 动态模糊透光材质渲染导航栏',
+            t('theme.liquidGlass'),
+            t('theme.liquidGlassDesc'),
             this.settings.liquidGlass,
             (v: boolean) => {
               this.store.updateSettings({ liquidGlass: v });
@@ -854,8 +895,8 @@ export struct ToolsSubPageHost {
           )
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
           this.SwitchItem(
-            '隐藏仪表盘出口 IP',
-            '对公网出口 IP 地址进行打码脱敏展示',
+            t('theme.hideIp'),
+            t('theme.hideIpDesc'),
             this.settings.hideIp,
             (v: boolean) => {
               this.store.updateSettings({ hideIp: v });
@@ -880,8 +921,8 @@ export struct ToolsSubPageHost {
       Column({ space: 14 }) {
         Column() {
           this.SwitchItem(
-            '启用分应用 VPN 访问控制',
-            '重启 VPN 后通过鸿蒙 VpnConfig 生效（上限 256 个应用）',
+            t('access.enable'),
+            t('access.enableDesc'),
             this.settings.accessControlEnable,
             (v: boolean) => {
               this.store.updateSettings({ accessControlEnable: v });
@@ -893,14 +934,14 @@ export struct ToolsSubPageHost {
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
-          Text('过滤模式')
+          Text(t('access.filterMode'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
             .width('100%')
 
           Row({ space: 8 }) {
-            Text('黑名单 (绕过选中应用)')
+            Text(t('access.blacklist'))
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.settings.accessControlMode === 'blacklist' ? this.palette.onPrimary : this.palette.onSurface)
@@ -914,7 +955,7 @@ export struct ToolsSubPageHost {
                 this.store.updateSettings({ accessControlMode: mode });
               })
 
-            Text('白名单 (仅代理选中)')
+            Text(t('access.whitelist'))
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.settings.accessControlMode === 'whitelist' ? this.palette.onPrimary : this.palette.onSurface)
@@ -936,7 +977,7 @@ export struct ToolsSubPageHost {
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
-          Text('常用鸿蒙应用快捷点选')
+          Text(t('access.preset'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
@@ -944,7 +985,7 @@ export struct ToolsSubPageHost {
 
           Flex({ wrap: FlexWrap.Wrap }) {
             ForEach(PRESET_BUNDLES, (item: PresetBundleItem) => {
-              Text(item.label)
+              Text(t(item.labelKey))
                 .fontSize(12)
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.isBundleSelected(item.bundle) ? this.palette.onPrimary : this.palette.onSurface)
@@ -965,14 +1006,14 @@ export struct ToolsSubPageHost {
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
-          Text('应用包名列表 (BundleName，每行一个)')
+          Text(t('access.bundleList'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
             .width('100%')
 
           TextArea({
-            placeholder: '例如：\ncom.tencent.wechat\ncom.alipay.mobile.client',
+            placeholder: t('access.bundlePlaceholder'),
             text: this.bundlesText,
           })
             .width('100%')
@@ -986,7 +1027,7 @@ export struct ToolsSubPageHost {
               this.bundlesText = v;
             })
 
-          Text('保存应用名单')
+          Text(t('access.save'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onPrimary)
@@ -997,7 +1038,7 @@ export struct ToolsSubPageHost {
             .borderRadius(FlTheme.radiusPill)
             .onClick(() => {
               this.store.updateSettings({ accessControlBundles: this.bundlesText });
-              showToast(this.getUIContext(), '已保存名单，重新连接 VPN 后生效', 2000);
+              showToast(this.getUIContext(), t('toast.bundlesSaved'), 2000);
             })
         }
         .width('100%')
@@ -1018,11 +1059,11 @@ export struct ToolsSubPageHost {
     Column({ space: 14 }) {
       Column({ space: 12 }) {
         FlGlyph({ name: GlyphName.CloudSync, glyphSize: 36, color: this.palette.primary })
-        Text('本地全量备份与还原')
+        Text(t('backup.title'))
           .fontSize(17)
           .fontWeight(FontWeight.Bold)
           .fontColor(this.palette.onSurface)
-        Text('备份文件包含：所有已导入的配置及 YAML 原文、各策略组节点选择记录、主题与高级网络设置。')
+        Text(t('backup.desc'))
           .fontSize(13)
           .fontColor(this.palette.onSurfaceVariant)
           .lineHeight(19)
@@ -1036,7 +1077,7 @@ export struct ToolsSubPageHost {
 
       Row({ space: 8 }) {
         FlGlyph({ name: GlyphName.Export, glyphSize: 18, color: this.palette.onPrimary })
-        Text('导出 JSON 备份文件')
+        Text(t('backup.export'))
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.onPrimary)
@@ -1052,7 +1093,7 @@ export struct ToolsSubPageHost {
 
       Row({ space: 8 }) {
         FlGlyph({ name: GlyphName.Profiles, glyphSize: 18, color: this.palette.primary })
-        Text('从本地备份文件还原')
+        Text(t('backup.restore'))
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.primary)
@@ -1075,19 +1116,19 @@ export struct ToolsSubPageHost {
     Scroll() {
       Column({ space: 14 }) {
         Column() {
-          this.SwitchItem('IPv6 支持', '允许核心解析与转发 IPv6 流量', this.settings.ipv6, (v: boolean) => {
+          this.SwitchItem(t('adv.ipv6'), t('adv.ipv6Desc'), this.settings.ipv6, (v: boolean) => {
             this.store.updateSettings({ ipv6: v }, { ipv6: v });
           })
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
-          this.SwitchItem('TCP 并发连接', '并发尝试所有解析出的目标 IP 并择优握手', this.settings.tcpConcurrent, (v: boolean) => {
+          this.SwitchItem(t('adv.tcp'), t('adv.tcpDesc'), this.settings.tcpConcurrent, (v: boolean) => {
             this.store.updateSettings({ tcpConcurrent: v }, { tcpConcurrent: v });
           })
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
-          this.SwitchItem('统一延迟测速', '消除不同节点握手差异以测试真实往返延迟', this.settings.unifiedDelay, (v: boolean) => {
+          this.SwitchItem(t('adv.unified'), t('adv.unifiedDesc'), this.settings.unifiedDelay, (v: boolean) => {
             this.store.updateSettings({ unifiedDelay: v }, { unifiedDelay: v });
           })
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
-          this.SwitchItem('附加系统 DNS', '将系统默认 DNS 追加至回退解析列表', this.settings.appendSystemDns, (v: boolean) => {
+          this.SwitchItem(t('adv.appendDns'), t('adv.appendDnsDesc'), this.settings.appendSystemDns, (v: boolean) => {
             this.store.updateSettings({ appendSystemDns: v }, undefined, true);
           })
         }
@@ -1096,14 +1137,14 @@ export struct ToolsSubPageHost {
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
-          Text('DNS 增强模式')
+          Text(t('adv.dnsMode'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
             .width('100%')
 
           Row({ space: 8 }) {
-            Text('Fake-IP (推荐)')
+            Text(t('adv.fakeIp'))
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.settings.dnsMode === 'fake-ip' ? this.palette.onPrimary : this.palette.onSurface)
@@ -1117,7 +1158,7 @@ export struct ToolsSubPageHost {
                 this.store.updateSettings({ dnsMode: mode }, undefined, true);
               })
 
-            Text('Redir-Host / 标准')
+            Text(t('adv.redirHost'))
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
               .fontColor(this.settings.dnsMode === 'normal' ? this.palette.onPrimary : this.palette.onSurface)
@@ -1133,7 +1174,7 @@ export struct ToolsSubPageHost {
           }
           .width('100%')
 
-          Text('主 DNS 服务器 (逗号分隔)')
+          Text(t('adv.mainDns'))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
             .width('100%')
@@ -1150,7 +1191,7 @@ export struct ToolsSubPageHost {
               this.nsText = v;
             })
 
-          Text('引导 Default Nameservers (逗号分隔)')
+          Text(t('adv.defaultNs'))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
             .width('100%')
@@ -1172,14 +1213,14 @@ export struct ToolsSubPageHost {
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
-          Text('自定义前置附加规则 (每行一条)')
+          Text(t('adv.customRules'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
             .width('100%')
 
           TextArea({
-            placeholder: '例如：\nDOMAIN-SUFFIX,google.com,PROXY\nDOMAIN-KEYWORD,claude,PROXY',
+            placeholder: t('adv.rulesPlaceholder'),
             text: this.addedRulesText,
           })
             .width('100%')
@@ -1193,7 +1234,7 @@ export struct ToolsSubPageHost {
               this.addedRulesText = v;
             })
 
-          Text('保存并热重载核心配置')
+          Text(t('adv.saveReload'))
             .fontSize(15)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onPrimary)
@@ -1212,7 +1253,7 @@ export struct ToolsSubPageHost {
                 undefined,
                 true,
               );
-              showToast(this.getUIContext(), 'DNS 与附加规则已重载生效', 1800);
+              showToast(this.getUIContext(), t('toast.dnsReloaded'), 1800);
             })
         }
         .width('100%')
@@ -1233,19 +1274,19 @@ export struct ToolsSubPageHost {
     Scroll() {
       Column({ space: 14 }) {
         Column() {
-          this.SwitchItem('允许局域网连接', '允许同一局域网设备连接本地混合代理端口', this.settings.allowLan, (v: boolean) => {
+          this.SwitchItem(t('general.allowLan'), t('general.allowLanDesc'), this.settings.allowLan, (v: boolean) => {
             this.store.updateSettings({ allowLan: v }, { allowLan: v });
           })
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
-          this.SwitchItem('切换节点自动断开旧连接', '避免长连接继续停留在切换前的旧节点', this.settings.autoCloseConnections, (v: boolean) => {
+          this.SwitchItem(t('general.autoClose'), t('general.autoCloseDesc'), this.settings.autoCloseConnections, (v: boolean) => {
             this.store.updateSettings({ autoCloseConnections: v });
           })
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
-          this.SwitchItem('仅统计代理流量', '开启后直连 (DIRECT) 流量不计入速度图表', this.settings.onlyStatisticsProxy, (v: boolean) => {
+          this.SwitchItem(t('general.onlyProxy'), t('general.onlyProxyDesc'), this.settings.onlyStatisticsProxy, (v: boolean) => {
             this.store.updateSettings({ onlyStatisticsProxy: v });
           })
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
-          this.SwitchItem('开启日志采集', '在工具页显示实时核心日志入口', this.settings.openLogs, (v: boolean) => {
+          this.SwitchItem(t('general.openLogs'), t('general.openLogsDesc'), this.settings.openLogs, (v: boolean) => {
             this.store.updateSettings({ openLogs: v });
           })
         }
@@ -1254,7 +1295,7 @@ export struct ToolsSubPageHost {
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
-          Text('日志级别')
+          Text(t('general.logLevel'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
@@ -1262,7 +1303,7 @@ export struct ToolsSubPageHost {
 
           Row({ space: 6 }) {
             ForEach(['info', 'warning', 'error', 'debug', 'silent'], (lv: string) => {
-              Text(lv)
+              Text(t(`logLevel.${lv}`))
                 .fontSize(12)
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.settings.logLevel === lv ? this.palette.onPrimary : this.palette.onSurface)
@@ -1284,13 +1325,13 @@ export struct ToolsSubPageHost {
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
-          Text('端口与延迟测速配置')
+          Text(t('general.portTest'))
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onSurface)
             .width('100%')
 
-          Text('HTTP / SOCKS5 混合端口')
+          Text(t('general.mixedPort'))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
             .width('100%')
@@ -1307,7 +1348,7 @@ export struct ToolsSubPageHost {
               this.portText = v;
             })
 
-          Text('延迟测速 URL')
+          Text(t('general.delayUrl'))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
             .width('100%')
@@ -1345,7 +1386,7 @@ export struct ToolsSubPageHost {
           }
           .width('100%')
 
-          Text('测速超时 (毫秒)')
+          Text(t('general.delayTimeout'))
             .fontSize(12)
             .fontColor(this.palette.onSurfaceVariant)
             .width('100%')
@@ -1362,7 +1403,7 @@ export struct ToolsSubPageHost {
               this.delayTimeoutText = v;
             })
 
-          Text('保存常规设置')
+          Text(t('general.save'))
             .fontSize(15)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.palette.onPrimary)
@@ -1382,7 +1423,7 @@ export struct ToolsSubPageHost {
                 { mixedPort: port, delayTestUrl: url, delayTestTimeout: timeout },
                 { mixedPort: port },
               );
-              showToast(this.getUIContext(), '常规设置已保存', 1800);
+              showToast(this.getUIContext(), t('toast.generalSaved'), 1800);
             })
         }
         .width('100%')
@@ -1402,8 +1443,8 @@ export struct ToolsSubPageHost {
   private DisclaimerPage(): void {
     Scroll() {
       Column({ space: 10 }) {
-        ForEach(DISCLAIMER_CLAUSES, (clause: string) => {
-          Text(clause)
+        ForEach(DISCLAIMER_KEYS, (key: string) => {
+          Text(t(key))
             .fontSize(13)
             .fontColor(this.palette.onSurface)
             .lineHeight(20)
@@ -1411,7 +1452,7 @@ export struct ToolsSubPageHost {
             .padding(16)
             .backgroundColor(this.palette.card)
             .borderRadius(20)
-        }, (clause: string) => clause.substring(0, 10))
+        }, (key: string) => key)
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 8, bottom: 32 })
@@ -1426,16 +1467,16 @@ export struct ToolsSubPageHost {
     Scroll() {
       Column({ space: 14 }) {
         Column({ space: 8 }) {
-          Text('核心运行时信息')
+          Text(t('developer.coreRuntime'))
             .fontSize(14)
             .fontWeight(FontWeight.Bold)
             .fontColor(this.palette.onSurface)
             .width('100%')
-          Text(`Core Version: ${this.version}`)
+          Text(t('developer.coreVersion', this.version))
             .fontSize(13)
             .fontColor(this.palette.onSurfaceVariant)
             .width('100%')
-          Text(`VPN 独立进程 RPC 在线: ${this.store.getBridge().hasVpnCore() ? '是' : '否'}`)
+          Text(t('developer.vpnRpc', this.store.getBridge().hasVpnCore() ? t('common.yes') : t('common.no')))
             .fontSize(13)
             .fontColor(this.palette.onSurfaceVariant)
             .width('100%')
@@ -1455,7 +1496,7 @@ export struct ToolsSubPageHost {
         .backgroundColor(this.palette.card)
         .borderRadius(FlTheme.radiusListGroup)
 
-        Text('探测当前核心出口 IP')
+        Text(t('developer.probeExit'))
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.onPrimary)
@@ -1465,15 +1506,15 @@ export struct ToolsSubPageHost {
           .backgroundColor(this.palette.primary)
           .borderRadius(FlTheme.radiusPill)
           .onClick(() => {
-            this.probeSummary = '正在探测出口...';
+            this.probeSummary = t('developer.probing');
             this.store.probeExitAsync().then((res) => {
               this.probeSummary = res.ok
-                ? `出口 ${res.ip} (${res.countryCode} ${res.org}) · ${res.delay} ms`
-                : `探测失败：${res.error}`;
+                ? t('developer.probeOk', res.ip, res.countryCode, res.org, res.delay)
+                : t('developer.probeFailed', res.error);
             });
           })
 
-        Text('强制执行 Go 核心 GC')
+        Text(t('developer.gc'))
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.primary)
@@ -1484,11 +1525,11 @@ export struct ToolsSubPageHost {
           .borderRadius(FlTheme.radiusPill)
           .onClick(() => {
             this.store.releaseMemory().then(() => {
-              showToast(this.getUIContext(), 'GC 执行完毕', 1500);
+              showToast(this.getUIContext(), t('toast.gcFinished'), 1500);
             });
           })
 
-        Text('关闭开发者模式')
+        Text(t('developer.disable'))
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.palette.error)
@@ -1523,7 +1564,7 @@ export struct ToolsSubPageHost {
               this.aboutTapCount++;
               if (this.aboutTapCount >= 5 && !this.settings.developerMode) {
                 this.store.updateSettings({ developerMode: true });
-                showToast(this.getUIContext(), '已开启开发者模式', 2000);
+                showToast(this.getUIContext(), t('toast.devOn'), 2000);
               }
             })
 
@@ -1550,7 +1591,7 @@ export struct ToolsSubPageHost {
               .borderRadius(FlTheme.radiusPill)
           }
 
-          Text('基于 ClashMeta 内核的多平台代理客户端，针对 HarmonyOS NEXT / 7 (API 26) 原生重构。')
+          Text(t('about.tagline'))
             .fontSize(13)
             .fontColor(this.palette.onSurfaceVariant)
             .textAlign(TextAlign.Center)
@@ -1562,13 +1603,13 @@ export struct ToolsSubPageHost {
         .alignItems(HorizontalAlign.Center)
 
         Column() {
-          this.AboutInfoRow('代理核心', this.version)
+          this.AboutInfoRow(t('about.core'), this.version)
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
-          this.AboutInfoRow('运行平台', 'HarmonyOS SDK API 26 (ArkUI + NAPI)')
+          this.AboutInfoRow(t('about.platform'), t('about.platformValue'))
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
-          this.AboutInfoRow('隧道架构', 'VpnExtensionAbility 双栈 IPv4/IPv6 + SNI Sniffer')
+          this.AboutInfoRow(t('about.tunnel'), t('about.tunnelValue'))
           Divider().color(this.palette.divider).margin({ left: 16, right: 16 })
-          this.AboutInfoRow('开源仓库', 'github.com/chen08209/FlClash')
+          this.AboutInfoRow(t('about.repo'), 'github.com/chen08209/FlClash')
         }
         .width('100%')
         .backgroundColor(this.palette.card)
@@ -1600,14 +1641,14 @@ export struct ToolsSubPageHost {
     .width('100%')
     .padding({ left: 16, right: 16, top: 14, bottom: 14 })
     .onClick(() => {
-      copyTextToClipboard(this.getUIContext(), val, `已复制：${val}`);
+      copyTextToClipboard(this.getUIContext(), val, t('toast.copiedWithPrefix', val));
     })
   }
 
   @Builder
   private ProfileEditorPage(): void {
     Column({ space: 12 }) {
-      TextInput({ text: this.editorName, placeholder: '配置名称' })
+      TextInput({ text: this.editorName, placeholder: t('editor.name') })
         .width('100%')
         .height(44)
         .fontSize(15)
@@ -1618,7 +1659,7 @@ export struct ToolsSubPageHost {
           this.editorName = v;
         })
 
-      TextArea({ text: this.editorYaml, placeholder: 'YAML 配置内容' })
+      TextArea({ text: this.editorYaml, placeholder: t('editor.yaml') })
         .width('100%')
         .layoutWeight(1)
         .fontSize(12)
@@ -1629,7 +1670,7 @@ export struct ToolsSubPageHost {
           this.editorYaml = v;
         })
 
-      Text('保存并校验配置')
+      Text(t('editor.save'))
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
         .fontColor(this.palette.onPrimary)
@@ -1642,7 +1683,7 @@ export struct ToolsSubPageHost {
           const id = this.route.substring('profileEditor:'.length);
           const ok = this.store.saveEditedProfile(id, this.editorName, this.editorYaml);
           if (ok) {
-            showToast(this.getUIContext(), 'YAML 配置已保存', 1600);
+            showToast(this.getUIContext(), t('toast.yamlSaved'), 1600);
             this.onPop();
           }
         })

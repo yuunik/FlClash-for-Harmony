@@ -14,6 +14,7 @@ import {
 } from '../common/Failure';
 import { CoreMethodName, LOG_DOMAIN, LOG_TAG, VpnState } from '../common/Constants';
 import { OutboundMode } from '../common/FlTheme';
+import { t } from '../common/I18n';
 import { VpnStatusSnapshot, VpnStatusStore } from '../common/VpnStatusStore';
 import {
   AppSettings,
@@ -182,14 +183,14 @@ export class AppStateStore {
   private classifyImportError(prefix: string, error: Object, fallback: FailureKind): Failure {
     const message = this.formatError(error);
     if (/HTTP\s+\d{3}/i.test(message) || /empty|invalid|format/i.test(message)) {
-      return configFailure(`${prefix}：内容无效`, message);
+      return configFailure(t('err.importInvalid', prefix), message);
     }
     if (/timeout|connect|network|ECONN/i.test(message)) {
-      return networkFailure(`${prefix}：网络不可达`, message);
+      return networkFailure(t('err.importNetwork', prefix), message);
     }
     return fallback === FailureKind.Config
-      ? configFailure(`${prefix}：${message}`)
-      : softwareFailure(`${prefix}：${message}`);
+      ? configFailure(t('err.importGeneric', prefix, message))
+      : softwareFailure(t('err.importGeneric', prefix, message));
   }
 
   isInitialized(): boolean {
@@ -238,7 +239,7 @@ export class AppStateStore {
     }
     const init = this.bridge.initWithContext(context);
     if (!init.ok) {
-      this.setError(init.failure ?? softwareFailure('Go 核心初始化失败'));
+      this.setError(init.failure ?? softwareFailure(t('err.coreInit')));
     }
     this.state.profiles = ProfileManager.loadProfiles(context);
     const active = this.getCurrentProfile();
@@ -332,7 +333,7 @@ export class AppStateStore {
     } else if (value === VpnState.STOPPED || value === VpnState.FAILED) {
       this.state.vpnStartedAt = 0;
     }
-    VpnStatusStore.publish(value, value === VpnState.RUNNING ? 'VPN 已连接' : '')
+    VpnStatusStore.publish(value, value === VpnState.RUNNING ? t('vpn.connected') : '')
       .catch((error: Object) => { hilog.warn(LOG_DOMAIN, LOG_TAG, `VPN status publish failed: ${JSON.stringify(error)}`); });
     this.notify();
   }
@@ -444,7 +445,7 @@ export class AppStateStore {
   private finishImport(profile: ProfileInfo, label: string, removeOnConfigError: boolean): boolean {
     const loaded = this.bridge.reloadConfig(profile.path, this.state.settings);
     if (!loaded.ok) {
-      const failure = loaded.failure ?? configFailure('配置加载失败');
+      const failure = loaded.failure ?? configFailure(t('err.configLoad'));
       if (failure.kind === FailureKind.Config && removeOnConfigError) {
         ProfileManager.removeFileQuietly(profile.path);
       } else {
@@ -455,14 +456,14 @@ export class AppStateStore {
       return false;
     }
     this.insertProfile(profile, true);
-    this.setStatusMessage(`${label}：${profile.name}`);
+    this.setStatusMessage(t('status.withName', label, profile.name));
     this.refresh();
     return true;
   }
 
   async importProfileFromUrl(url: string, name: string = ''): Promise<boolean> {
     if (this.context === undefined) {
-      this.setError(softwareFailure('应用上下文不可用'));
+      this.setError(softwareFailure(t('err.contextUnavailable')));
       return false;
     }
     this.state.importing = true;
@@ -470,9 +471,9 @@ export class AppStateStore {
     this.notify();
     try {
       const profile = await ProfileManager.importFromUrl(this.context, url, name);
-      return this.finishImport(profile, '已导入配置', true);
+      return this.finishImport(profile, t('status.imported'), true);
     } catch (error) {
-      this.setError(this.classifyImportError('订阅导入失败', error as Object, FailureKind.Config));
+      this.setError(this.classifyImportError(t('err.subImport'), error as Object, FailureKind.Config));
       return false;
     } finally {
       this.state.importing = false;
@@ -482,7 +483,7 @@ export class AppStateStore {
 
   async importProfileFromFile(): Promise<boolean> {
     if (this.context === undefined) {
-      this.setError(softwareFailure('应用上下文不可用'));
+      this.setError(softwareFailure(t('err.contextUnavailable')));
       return false;
     }
     this.state.importing = true;
@@ -493,9 +494,9 @@ export class AppStateStore {
       if (profile === undefined) {
         return false;
       }
-      return this.finishImport(profile, '已导入本地配置', true);
+      return this.finishImport(profile, t('status.importedFile'), true);
     } catch (error) {
-      this.setError(this.classifyImportError('文件导入失败', error as Object, FailureKind.Software));
+      this.setError(this.classifyImportError(t('err.fileImport'), error as Object, FailureKind.Software));
       return false;
     } finally {
       this.state.importing = false;
@@ -505,15 +506,15 @@ export class AppStateStore {
 
   importProfileFromText(content: string, name: string = ''): boolean {
     if (this.context === undefined) {
-      this.setError(softwareFailure('应用上下文不可用'));
+      this.setError(softwareFailure(t('err.contextUnavailable')));
       return false;
     }
     this.clearMessages();
     try {
       const profile = ProfileManager.importFromText(this.context, content, name);
-      return this.finishImport(profile, '已导入配置', true);
+      return this.finishImport(profile, t('status.imported'), true);
     } catch (error) {
-      this.setError(this.classifyImportError('文本导入失败', error as Object, FailureKind.Config));
+      this.setError(this.classifyImportError(t('err.textImport'), error as Object, FailureKind.Config));
       return false;
     }
   }
@@ -547,15 +548,15 @@ export class AppStateStore {
       if (target.current) {
         const loaded = this.bridge.reloadConfig(target.path, this.state.settings);
         if (!loaded.ok) {
-          this.setError(loaded.failure ?? configFailure('修改后的配置加载失败'));
+          this.setError(loaded.failure ?? configFailure(t('err.editedConfigLoad')));
           return false;
         }
       }
-      this.setStatusMessage(`已保存配置：${newName}`);
+      this.setStatusMessage(t('status.profileSaved', newName));
       this.refresh();
       return true;
     } catch (error) {
-      this.setError(softwareFailure('保存配置失败', this.formatError(error as Object)));
+      this.setError(softwareFailure(t('err.saveProfile'), this.formatError(error as Object)));
       return false;
     }
   }
@@ -575,14 +576,14 @@ export class AppStateStore {
     }
     const loaded = this.bridge.reloadConfig(selected.path, this.state.settings);
     if (!loaded.ok) {
-      this.setError(loaded.failure ?? configFailure('配置加载失败'));
+      this.setError(loaded.failure ?? configFailure(t('err.configLoad')));
       return;
     }
     this.state.profiles = updated;
     if (this.context !== undefined) {
       ProfileManager.saveProfiles(this.context, updated);
     }
-    this.setStatusMessage(`已切换配置：${selected.name}`);
+    this.setStatusMessage(t('status.profileSelected', selected.name));
     this.refresh();
     if (this.state.vpnState === VpnState.RUNNING) {
       this.refreshExitInfo();
@@ -610,15 +611,15 @@ export class AppStateStore {
       if (refreshed.current) {
         const loaded = this.bridge.reloadConfig(refreshed.path, this.state.settings);
         if (!loaded.ok) {
-          this.setError(loaded.failure ?? configFailure('更新后的配置无法加载'));
+          this.setError(loaded.failure ?? configFailure(t('err.updatedConfigLoad')));
           return false;
         }
       }
-      this.setStatusMessage(`已更新订阅：${refreshed.name}`);
+      this.setStatusMessage(t('status.subUpdated', refreshed.name));
       this.refresh();
       return true;
     } catch (error) {
-      this.setError(this.classifyImportError('更新订阅失败', error as Object, FailureKind.Config));
+      this.setError(this.classifyImportError(t('err.updateSub'), error as Object, FailureKind.Config));
       return false;
     } finally {
       this.state.importing = false;
@@ -661,14 +662,14 @@ export class AppStateStore {
       remaining[0] = this.copyProfile(remaining[0], true);
       const loaded = this.bridge.reloadConfig(remaining[0].path, this.state.settings);
       if (!loaded.ok) {
-        this.setError(loaded.failure ?? configFailure('切换配置失败'));
+        this.setError(loaded.failure ?? configFailure(t('err.switchProfile')));
       }
     }
     this.state.profiles = remaining;
     if (this.context !== undefined) {
       ProfileManager.saveProfiles(this.context, remaining);
     }
-    this.setStatusMessage(`已删除配置：${target.name}`);
+    this.setStatusMessage(t('status.profileDeleted', target.name));
     this.refresh();
   }
 
@@ -686,7 +687,7 @@ export class AppStateStore {
     const autoClose = this.state.settings.autoCloseConnections;
     const result = this.bridge.changeProxy(groupName, proxyName, autoClose);
     if (!result.ok) {
-      this.setError(result.failure ?? softwareFailure('切换节点失败', `${groupName} -> ${proxyName}`));
+      this.setError(result.failure ?? softwareFailure(t('err.switchNode'), `${groupName} -> ${proxyName}`));
       return false;
     }
     if (this.context !== undefined) {
@@ -848,14 +849,14 @@ export class AppStateStore {
 
   async checkDashboardServices(): Promise<void> {
     const top4 = SERVICE_TARGETS.slice(0, 4);
-    await Promise.all(top4.map((t: ServiceTargetDef) => this.checkServiceTarget(t)));
+    await Promise.all(top4.map((target: ServiceTargetDef) => this.checkServiceTarget(target)));
   }
 
   async checkAllServices(): Promise<void> {
     const batchSize = 4;
     for (let i = 0; i < SERVICE_TARGETS.length; i += batchSize) {
       const slice = SERVICE_TARGETS.slice(i, i + batchSize);
-      await Promise.all(slice.map((t: ServiceTargetDef) => this.checkServiceTarget(t)));
+      await Promise.all(slice.map((target: ServiceTargetDef) => this.checkServiceTarget(target)));
     }
   }
 
@@ -960,11 +961,11 @@ export class AppStateStore {
     try {
       const ok = await ProfileManager.exportBackup(this.context);
       if (ok) {
-        this.setStatusMessage('备份导出成功');
+        this.setStatusMessage(t('status.backupExported'));
       }
       return ok;
     } catch (error) {
-      this.setError(softwareFailure('导出备份失败', this.formatError(error as Object)));
+      this.setError(softwareFailure(t('err.exportBackup'), this.formatError(error as Object)));
       return false;
     }
   }
@@ -983,12 +984,12 @@ export class AppStateStore {
           this.bridge.reloadConfig(active.path, this.state.settings);
           this.applySavedSelections(this.context);
         }
-        this.setStatusMessage('备份还原成功');
+        this.setStatusMessage(t('status.backupRestored'));
         this.refresh();
       }
       return ok;
     } catch (error) {
-      this.setError(softwareFailure('还原备份失败', this.formatError(error as Object)));
+      this.setError(softwareFailure(t('err.restoreBackup'), this.formatError(error as Object)));
       return false;
     }
   }
@@ -1013,20 +1014,20 @@ export class AppStateStore {
     }
     const active = this.getCurrentProfile();
     if (active === undefined) {
-      return configFailure('当前配置不可用', '请先导入并启用一份配置');
+      return configFailure(t('diag.noProfile'), t('diag.noProfileDetail'));
     }
     if (this.bridge.getGroups().length === 0) {
-      return configFailure('当前配置没有可用的代理组', '请检查订阅内容或代理节点');
+      return configFailure(t('diag.noGroups'), t('diag.noGroupsDetail'));
     }
     const probe = await this.bridge.probeExitIpAsync();
     await this.dumpCoreLogs();
     if (!probe.ok) {
-      return configFailure('当前节点无法连通', '请更换节点或检查订阅内容');
+      return configFailure(t('diag.unreachable'), t('diag.unreachableDetail'));
     }
     const exit = probe.ip.length > 0
-      ? `出口 ${probe.ip}${probe.countryCode.length > 0 ? ` ${probe.countryCode}` : ''}`
-      : '出口地址未知';
-    return configFailure(`${targetLabel} 无法访问`, `${exit}，请检查配置规则或节点地区限制`);
+      ? t('diag.exit', probe.ip, probe.countryCode).trim()
+      : t('diag.exitUnknown');
+    return configFailure(t('diag.targetUnreachable', targetLabel), t('diag.checkRules', exit));
   }
 
   private recordTrafficSample(t: Traffic): void {
