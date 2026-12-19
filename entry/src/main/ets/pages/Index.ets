@@ -1,5 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { uiMaterial } from '@kit.ArkUI';
+import { applyPageSystemBar } from '../common/SystemBar';
 import { FlGlyph, GlyphName } from '../common/FlGlyphs';
 import { FlTheme, ThemePalette } from '../common/FlTheme';
 import { syncLanguage, t } from '../common/I18n';
@@ -22,7 +23,6 @@ import {
   Traffic,
 } from '../model/Models';
 import { DashboardView } from '../views/DashboardView';
-import { AmbientLight } from '../views/AmbientLight';
 import { ProfilesView } from '../views/ProfilesView';
 import { ProxiesView } from '../views/ProxiesView';
 import { SplashOverlay } from '../views/SplashOverlay';
@@ -198,6 +198,9 @@ struct Index {
     if (key !== this.paletteKey) {
       this.paletteKey = key;
       this.palette = FlTheme.palette(isDark, settings.pureBlack, settings.primaryColor);
+      if (!this.showSplash) {
+        this.syncStatusBarWithPage();
+      }
     }
     this.version = s.version;
     this.lastError = s.lastError;
@@ -210,6 +213,15 @@ struct Index {
         this.startProgress = target;
       });
     }
+  }
+
+  /** 开屏结束后让状态栏回到页面底色，避免顶部残留一块开屏色 */
+  private syncStatusBarWithPage(): void {
+    const context = this.store.getContext();
+    if (context === undefined) {
+      return;
+    }
+    applyPageSystemBar(context, this.palette.page, this.palette.isDark);
   }
 
   private async toggleVpn(): Promise<void> {
@@ -766,11 +778,6 @@ struct Index {
       if (this.appReady) {
         Navigation(this.pageStack) {
           Stack() {
-            AmbientLight({
-              palette: this.palette,
-              active: this.glassOn(),
-            })
-
             Column() {
               this.TopBar()
               Column() {
@@ -781,7 +788,7 @@ struct Index {
             }
             .width('100%')
             .height('100%')
-            .backgroundColor(this.glassOn() ? Color.Transparent : this.palette.page)
+            .backgroundColor(this.palette.page)
             .bindSheet($$this.showProfileSortSheet, this.SortSheetBuilder(), {
               detents: [SheetSize.MEDIUM, SheetSize.LARGE],
               backgroundColor: FlTheme.glassEnabled(this.settings.liquidGlass) ? Color.Transparent : this.palette.page,
@@ -808,12 +815,13 @@ struct Index {
           exiting: this.splashExiting,
           onFinished: () => {
             this.showSplash = false;
+            this.syncStatusBarWithPage();
           },
         })
       }
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(this.appReady ? this.palette.page : '#FFF5F8FD')
+    .backgroundColor(this.appReady ? this.palette.page : '#FFF7F7FA')
   }
 }

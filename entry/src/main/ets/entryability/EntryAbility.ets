@@ -4,10 +4,12 @@ import { window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { LOG_DOMAIN, LOG_TAG, MISSION_LABEL } from '../common/Constants';
 import { syncLanguage } from '../common/I18n';
+import { applySplashSystemBar } from '../common/SystemBar';
 import { AppStateStore } from '../store/AppStateStore';
 
 export default class EntryAbility extends UIAbility {
   private appliedIconDark?: boolean;
+  private mainWindow?: window.Window;
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(LOG_DOMAIN, LOG_TAG, 'EntryAbility onCreate');
@@ -51,6 +53,10 @@ export default class EntryAbility extends UIAbility {
     hilog.info(LOG_DOMAIN, LOG_TAG, 'EntryAbility onWindowStageCreate');
     try {
       const mainWindow = windowStage.getMainWindowSync();
+      this.mainWindow = mainWindow;
+      // 开屏阶段状态栏直接取开屏背景顶部颜色，保证背景一直填充到状态栏且没有分界条
+      const isDark = this.context.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+      applySplashSystemBar(mainWindow, isDark);
       mainWindow.setSpecificSystemBarEnabled('navigationIndicator', false).catch((error: BusinessError) => {
         hilog.error(LOG_DOMAIN, LOG_TAG, `Failed to hide navigation indicator: ${JSON.stringify(error)}`);
       });

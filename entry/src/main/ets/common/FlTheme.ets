@@ -82,7 +82,7 @@ export class FlTheme {
   static readonly warning: string = '#FFFF9F0A';
   static readonly error: string = '#FFFF3B30';
 
-  static readonly page: string = '#FFF2F3F7';
+  static readonly page: string = '#FFF7F7FA';
   static readonly card: string = '#FFFCFCFE';
   static readonly block: string = '#FFEFEFF4';
   static readonly inset: string = '#FFE4E4EA';
@@ -113,7 +113,7 @@ export class FlTheme {
         onPrimary: '#FFFFFFFF',
         primarySoft: alphaColor(seed, '1F'),
         series2: blendColor(seed, card, 0.45),
-        page: '#FFF2F3F7',
+        page: '#FFF7F7FA',
         card: card,
         block: '#FFEFEFF4',
         inset: '#FFE4E4EA',

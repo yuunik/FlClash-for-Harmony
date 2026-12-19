@@ -28,7 +28,6 @@ import {
   SelectionBadge,
   showToast,
 } from './UiHelpers';
-import { AmbientLight } from './AmbientLight';
 
 interface PresetBundleItem {
   labelKey: string;
@@ -1729,11 +1728,6 @@ export struct ToolsSubPageHost {
   build() {
     NavDestination() {
       Stack() {
-        AmbientLight({
-          palette: this.palette,
-          active: FlTheme.glassEnabled(this.settings.liquidGlass),
-          opacityScale: 0.9,
-        })
         Column() {
           if (this.route === 'requests') {
             this.RequestsPage()

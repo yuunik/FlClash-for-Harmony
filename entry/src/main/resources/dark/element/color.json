@@ -2,19 +2,11 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#FF07070B"
+      "value": "#FF4D3D7D"
     },
     {
-      "name": "splash_background_start",
-      "value": "#FF0E1018"
-    },
-    {
-      "name": "splash_background_middle",
-      "value": "#FF07070B"
-    },
-    {
-      "name": "splash_background_end",
-      "value": "#FF04050A"
+      "name": "splash_background",
+      "value": "#FF4D3D7D"
     }
   ]
 }
