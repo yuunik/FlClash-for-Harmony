@@ -211,6 +211,7 @@ export struct ProxiesView {
     .width('100%')
     .padding({ left: 14, right: 10 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(20)
   }
 
@@ -480,6 +481,7 @@ export struct ProxiesView {
           .width('100%')
           .padding(16)
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(FlTheme.radiusListGroup)
         }
       }, (group: ProxyGroup) => group.name)
@@ -530,6 +532,7 @@ export struct ProxiesView {
       .width('100%')
       .padding(16)
       .backgroundColor(this.palette.card)
+      .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
       .borderRadius(22)
 
       Column({ space: 8 }) {
@@ -556,6 +559,7 @@ export struct ProxiesView {
       .width('100%')
       .padding(16)
       .backgroundColor(this.palette.card)
+      .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
       .borderRadius(22)
 
       Column({ space: 8 }) {
@@ -582,6 +586,7 @@ export struct ProxiesView {
       .width('100%')
       .padding(16)
       .backgroundColor(this.palette.card)
+      .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
       .borderRadius(22)
 
       Row() {
@@ -608,6 +613,7 @@ export struct ProxiesView {
       .width('100%')
       .padding(16)
       .backgroundColor(this.palette.card)
+      .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
       .borderRadius(22)
     }
     .width('100%')

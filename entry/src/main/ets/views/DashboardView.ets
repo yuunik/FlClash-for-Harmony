@@ -507,6 +507,7 @@ export struct DashboardView {
     .width('100%')
     .clip(true)
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
   }
@@ -590,6 +591,7 @@ export struct DashboardView {
     .width('100%')
     .padding({ left: 20, right: 20, top: 18, bottom: 18 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
   }
@@ -643,6 +645,7 @@ export struct DashboardView {
     .width('100%')
     .padding({ left: 20, right: 20, top: 18, bottom: 18 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
   }
@@ -662,6 +665,7 @@ export struct DashboardView {
         .height(36)
         .borderRadius(12)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.blockMaterial(this.settings.liquidGlass))
 
         Circle()
           .width(9)
@@ -746,6 +750,7 @@ export struct DashboardView {
     .width('100%')
     .padding({ left: 20, right: 20, top: 18, bottom: 18 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
     .bindSheet($$this.showServicesSheet, this.ServicesSheetBuilder(), {
@@ -828,6 +833,7 @@ export struct DashboardView {
             .width('100%')
             .padding({ left: 14, right: 16, top: 11, bottom: 11 })
             .backgroundColor(this.palette.card)
+            .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
             .borderRadius(20)
             .onClick(() => {
               this.store.checkServiceTarget(item);
@@ -903,6 +909,7 @@ export struct DashboardView {
           .height(36)
           .borderRadius(14)
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.chipMaterial(this.settings.liquidGlass))
           .onClick(() => {
             this.showProfilesSheet = true;
           })
@@ -968,6 +975,7 @@ export struct DashboardView {
     .width('100%')
     .padding({ left: 20, right: 20, top: 18, bottom: 18 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
     .bindSheet($$this.showProfilesSheet, this.ProfileSwitchSheetBuilder(), {
@@ -1005,6 +1013,7 @@ export struct DashboardView {
           .width('100%')
           .padding({ left: 16, right: 16, top: 14, bottom: 14 })
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(20)
           .onClick(() => {
             this.store.selectProfile(item.id);
@@ -1086,6 +1095,7 @@ export struct DashboardView {
     .width('100%')
     .padding({ left: 20, right: 20, top: 18, bottom: 18 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
     .onClick(() => {
@@ -1159,6 +1169,7 @@ export struct DashboardView {
     .width('100%')
     .padding({ left: 20, right: 20, top: 18, bottom: 18 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
   }
@@ -1247,6 +1258,7 @@ export struct DashboardView {
     .width('100%')
     .padding({ left: 20, right: 20, top: 18, bottom: 18 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
   }
@@ -1327,6 +1339,7 @@ export struct DashboardView {
     .width('100%')
     .padding({ left: 20, right: 20, top: 18, bottom: 18 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
     .onClick(() => {
@@ -1355,6 +1368,7 @@ export struct DashboardView {
       .width('100%')
       .padding(16)
       .backgroundColor(this.palette.card)
+      .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
       .borderRadius(FlTheme.radiusListGroup)
 
       Row({ space: 8 }) {
@@ -1463,6 +1477,7 @@ export struct DashboardView {
     .width('100%')
     .padding({ left: 16, right: 16, top: 12, bottom: 12 })
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(FlTheme.radiusDashboardCard)
     .shadow({ radius: 18, color: this.palette.shadowColor, offsetX: 0, offsetY: 6 })
     .onClick(() => {
@@ -1568,6 +1583,7 @@ export struct DashboardView {
           .width('100%')
           .padding({ left: 16, right: 14, top: 12, bottom: 12 })
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(20)
         }, (cardId: string) => `enabled_${cardId}`)
       }
@@ -1598,6 +1614,7 @@ export struct DashboardView {
               .width('100%')
               .padding({ left: 16, right: 16, top: 13, bottom: 13 })
               .backgroundColor(this.palette.card)
+              .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
               .borderRadius(20)
               .onClick(() => {
                 this.toggleCardEnabled(cardId);

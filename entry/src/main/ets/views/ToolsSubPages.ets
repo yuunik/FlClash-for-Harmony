@@ -28,6 +28,7 @@ import {
   SelectionBadge,
   showToast,
 } from './UiHelpers';
+import { AmbientLight } from './AmbientLight';
 
 interface PresetBundleItem {
   labelKey: string;
@@ -316,6 +317,7 @@ export struct ToolsSubPageHost {
         .layoutWeight(1)
         .padding({ left: 12, right: 10 })
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(18)
 
         Text(t('requests.clearDns'))
@@ -417,6 +419,7 @@ export struct ToolsSubPageHost {
                 .width('100%')
                 .padding(14)
                 .backgroundColor(this.palette.card)
+                .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
                 .borderRadius(20)
               }
             }, (conn: ConnectionItem) => conn.id)
@@ -464,6 +467,7 @@ export struct ToolsSubPageHost {
                 .width('100%')
                 .padding({ left: 14, right: 14, top: 11, bottom: 11 })
                 .backgroundColor(this.palette.card)
+                .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
                 .borderRadius(18)
               }
             }, (rule: RuleItem, index: number) => `${index}_${rule.type}_${rule.payload}`)
@@ -506,6 +510,7 @@ export struct ToolsSubPageHost {
     .width('100%')
     .padding(14)
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(20)
   }
 
@@ -555,6 +560,7 @@ export struct ToolsSubPageHost {
           .width('100%')
           .padding(24)
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(20)
         } else {
           ForEach(this.providers, (p: ProviderItem) => {
@@ -590,6 +596,7 @@ export struct ToolsSubPageHost {
             .width('100%')
             .padding(14)
             .backgroundColor(this.palette.card)
+            .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
             .borderRadius(20)
           }, (p: ProviderItem) => `${p.kind}_${p.name}`)
         }
@@ -623,6 +630,7 @@ export struct ToolsSubPageHost {
         .layoutWeight(1)
         .padding({ left: 12, right: 10 })
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(18)
 
         Text(t('common.copy'))
@@ -708,6 +716,7 @@ export struct ToolsSubPageHost {
               .alignItems(HorizontalAlign.Start)
               .padding(12)
               .backgroundColor(this.palette.card)
+              .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
               .borderRadius(16)
             }
           }, (entry: LogEntry) => `${entry.id}_${entry.time}`)
@@ -747,6 +756,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
@@ -774,6 +784,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Text(t('language.fallbackNote'))
@@ -827,6 +838,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 12 }) {
@@ -864,6 +876,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column() {
@@ -905,6 +918,7 @@ export struct ToolsSubPageHost {
         }
         .width('100%')
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
       }
       .width('100%')
@@ -931,6 +945,7 @@ export struct ToolsSubPageHost {
         }
         .width('100%')
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
@@ -974,6 +989,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
@@ -1003,6 +1019,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
@@ -1044,6 +1061,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
       }
       .width('100%')
@@ -1072,6 +1090,7 @@ export struct ToolsSubPageHost {
       .width('100%')
       .padding(24)
       .backgroundColor(this.palette.card)
+      .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
       .borderRadius(FlTheme.radiusListGroup)
       .alignItems(HorizontalAlign.Center)
 
@@ -1102,6 +1121,7 @@ export struct ToolsSubPageHost {
       .height(48)
       .justifyContent(FlexAlign.Center)
       .backgroundColor(this.palette.card)
+      .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
       .borderRadius(FlTheme.radiusPill)
       .onClick(() => {
         this.store.importAppBackup();
@@ -1134,6 +1154,7 @@ export struct ToolsSubPageHost {
         }
         .width('100%')
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
@@ -1210,6 +1231,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
@@ -1259,6 +1281,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
       }
       .width('100%')
@@ -1292,6 +1315,7 @@ export struct ToolsSubPageHost {
         }
         .width('100%')
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
@@ -1322,6 +1346,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Column({ space: 10 }) {
@@ -1429,6 +1454,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
       }
       .width('100%')
@@ -1451,6 +1477,7 @@ export struct ToolsSubPageHost {
             .width('100%')
             .padding(16)
             .backgroundColor(this.palette.card)
+            .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
             .borderRadius(20)
         }, (key: string) => key)
       }
@@ -1494,6 +1521,7 @@ export struct ToolsSubPageHost {
         .width('100%')
         .padding(16)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
 
         Text(t('developer.probeExit'))
@@ -1522,6 +1550,7 @@ export struct ToolsSubPageHost {
           .width('100%')
           .height(44)
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(FlTheme.radiusPill)
           .onClick(() => {
             this.store.releaseMemory().then(() => {
@@ -1588,6 +1617,7 @@ export struct ToolsSubPageHost {
               .fontColor(this.palette.onSurfaceVariant)
               .padding({ left: 12, right: 12, top: 5, bottom: 5 })
               .backgroundColor(this.palette.card)
+              .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
               .borderRadius(FlTheme.radiusPill)
           }
 
@@ -1613,6 +1643,7 @@ export struct ToolsSubPageHost {
         }
         .width('100%')
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
       }
       .width('100%')
@@ -1654,6 +1685,7 @@ export struct ToolsSubPageHost {
         .fontSize(15)
         .fontColor(this.palette.onSurface)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(16)
         .onChange((v: string) => {
           this.editorName = v;
@@ -1665,6 +1697,7 @@ export struct ToolsSubPageHost {
         .fontSize(12)
         .fontColor(this.palette.onSurface)
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(18)
         .onChange((v: string) => {
           this.editorYaml = v;
@@ -1695,34 +1728,43 @@ export struct ToolsSubPageHost {
 
   build() {
     NavDestination() {
-      Column() {
-        if (this.route === 'requests') {
-          this.RequestsPage()
-        } else if (this.route === 'resources') {
-          this.ResourcesPage()
-        } else if (this.route === 'logs') {
-          this.LogsPage()
-        } else if (this.route === 'language') {
-          this.LanguagePage()
-        } else if (this.route === 'theme') {
-          this.ThemePage()
-        } else if (this.route === 'accessControl') {
-          this.AccessControlPage()
-        } else if (this.route === 'backup') {
-          this.BackupPage()
-        } else if (this.route === 'advancedConfig') {
-          this.AdvancedConfigPage()
-        } else if (this.route === 'generalConfig') {
-          this.GeneralConfigPage()
-        } else if (this.route === 'disclaimer') {
-          this.DisclaimerPage()
-        } else if (this.route === 'developer') {
-          this.DeveloperPage()
-        } else if (this.route === 'about') {
-          this.AboutPage()
-        } else if (this.route.startsWith('profileEditor:')) {
-          this.ProfileEditorPage()
+      Stack() {
+        AmbientLight({
+          palette: this.palette,
+          active: FlTheme.glassEnabled(this.settings.liquidGlass),
+          opacityScale: 0.9,
+        })
+        Column() {
+          if (this.route === 'requests') {
+            this.RequestsPage()
+          } else if (this.route === 'resources') {
+            this.ResourcesPage()
+          } else if (this.route === 'logs') {
+            this.LogsPage()
+          } else if (this.route === 'language') {
+            this.LanguagePage()
+          } else if (this.route === 'theme') {
+            this.ThemePage()
+          } else if (this.route === 'accessControl') {
+            this.AccessControlPage()
+          } else if (this.route === 'backup') {
+            this.BackupPage()
+          } else if (this.route === 'advancedConfig') {
+            this.AdvancedConfigPage()
+          } else if (this.route === 'generalConfig') {
+            this.GeneralConfigPage()
+          } else if (this.route === 'disclaimer') {
+            this.DisclaimerPage()
+          } else if (this.route === 'developer') {
+            this.DeveloperPage()
+          } else if (this.route === 'about') {
+            this.AboutPage()
+          } else if (this.route.startsWith('profileEditor:')) {
+            this.ProfileEditorPage()
+          }
         }
+        .width('100%')
+        .height('100%')
       }
       .width('100%')
       .height('100%')

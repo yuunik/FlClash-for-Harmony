@@ -137,6 +137,7 @@ export struct ToolsView {
           }
           .width('100%')
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(FlTheme.radiusListGroup)
           .shadow({ radius: 14, color: this.palette.shadowColor, offsetX: 0, offsetY: 4 })
         }
@@ -195,6 +196,7 @@ export struct ToolsView {
           }
           .width('100%')
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(FlTheme.radiusListGroup)
           .shadow({ radius: 14, color: this.palette.shadowColor, offsetX: 0, offsetY: 4 })
         }
@@ -231,6 +233,7 @@ export struct ToolsView {
           }
           .width('100%')
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(FlTheme.radiusListGroup)
           .shadow({ radius: 14, color: this.palette.shadowColor, offsetX: 0, offsetY: 4 })
         }

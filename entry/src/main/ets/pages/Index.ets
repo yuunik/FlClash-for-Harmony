@@ -22,6 +22,7 @@ import {
   Traffic,
 } from '../model/Models';
 import { DashboardView } from '../views/DashboardView';
+import { AmbientLight } from '../views/AmbientLight';
 import { ProfilesView } from '../views/ProfilesView';
 import { ProxiesView } from '../views/ProxiesView';
 import { SplashOverlay } from '../views/SplashOverlay';
@@ -316,6 +317,11 @@ struct Index {
     return FlTheme.barMaterial(this.settings.liquidGlass);
   }
 
+  /** 沉浸光感是否生效：用户开启液态玻璃且设备支持系统材质。 */
+  private glassOn(): boolean {
+    return FlTheme.glassEnabled(this.settings.liquidGlass);
+  }
+
   private updateAllProfiles(): void {
     if (this.importing) {
       return;
@@ -338,6 +344,7 @@ struct Index {
       .height(36)
       .borderRadius(18)
       .backgroundColor(this.palette.card)
+      .systemMaterial(FlTheme.blockMaterial(this.settings.liquidGlass))
     } else if (this.vpnState === VpnState.RUNNING) {
       TopActionIcon({
         glyph: GlyphName.Check,
@@ -721,6 +728,7 @@ struct Index {
             .width('100%')
             .padding({ left: 14, right: 12, top: 12, bottom: 12 })
             .backgroundColor(this.palette.card)
+            .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
             .borderRadius(20)
           }
         }, (item: ProfileInfo) => item.id)
@@ -757,25 +765,35 @@ struct Index {
     Stack() {
       if (this.appReady) {
         Navigation(this.pageStack) {
-          Column() {
-            this.TopBar()
+          Stack() {
+            AmbientLight({
+              palette: this.palette,
+              active: this.glassOn(),
+            })
+
             Column() {
-              this.TabPages()
+              this.TopBar()
+              Column() {
+                this.TabPages()
+              }
+              .width('100%')
+              .layoutWeight(1)
             }
             .width('100%')
-            .layoutWeight(1)
+            .height('100%')
+            .backgroundColor(this.glassOn() ? Color.Transparent : this.palette.page)
+            .bindSheet($$this.showProfileSortSheet, this.SortSheetBuilder(), {
+              detents: [SheetSize.MEDIUM, SheetSize.LARGE],
+              backgroundColor: FlTheme.glassEnabled(this.settings.liquidGlass) ? Color.Transparent : this.palette.page,
+              systemMaterial: FlTheme.sheetMaterial(this.settings.liquidGlass),
+              dragBar: true,
+              showClose: true,
+              title: { title: t('profiles.sortTitle') },
+            })
           }
           .width('100%')
           .height('100%')
           .backgroundColor(this.palette.page)
-          .bindSheet($$this.showProfileSortSheet, this.SortSheetBuilder(), {
-            detents: [SheetSize.MEDIUM, SheetSize.LARGE],
-            backgroundColor: FlTheme.glassEnabled(this.settings.liquidGlass) ? Color.Transparent : this.palette.page,
-            systemMaterial: FlTheme.sheetMaterial(this.settings.liquidGlass),
-            dragBar: true,
-            showClose: true,
-            title: { title: t('profiles.sortTitle') },
-          })
         }
         .mode(NavigationMode.Stack)
         .hideTitleBar(true)

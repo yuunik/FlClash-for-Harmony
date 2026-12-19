@@ -112,6 +112,7 @@ export struct ProfilesView {
           .layoutWeight(1)
           .padding({ top: 14, bottom: 14 })
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(20)
           .onClick(() => {
             this.showAddSheet = false;
@@ -134,6 +135,7 @@ export struct ProfilesView {
           .layoutWeight(1)
           .padding({ top: 14, bottom: 14 })
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(20)
           .onClick(() => {
             this.importFromClipboardSmart();
@@ -237,6 +239,7 @@ export struct ProfilesView {
           .width('100%')
           .padding(16)
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(22)
         } else {
           Column({ space: 12 }) {
@@ -280,6 +283,7 @@ export struct ProfilesView {
           .width('100%')
           .padding(16)
           .backgroundColor(this.palette.card)
+          .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
           .borderRadius(22)
         }
       }
@@ -353,6 +357,7 @@ export struct ProfilesView {
         }
         .width('100%')
         .backgroundColor(this.palette.card)
+        .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
         .borderRadius(FlTheme.radiusListGroup)
       }
     }
@@ -443,6 +448,7 @@ export struct ProfilesView {
     .width('100%')
     .padding(16)
     .backgroundColor(this.palette.card)
+    .systemMaterial(FlTheme.cardMaterial(this.settings.liquidGlass))
     .borderRadius(24)
     .shadow({ radius: 14, color: this.palette.shadowColor, offsetX: 0, offsetY: 4 })
     .onClick(() => {

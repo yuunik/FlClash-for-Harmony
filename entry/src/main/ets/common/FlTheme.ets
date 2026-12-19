@@ -183,7 +183,21 @@ export class FlTheme {
     return enabled && FlTheme.immersiveSupported();
   }
 
-  static controlMaterial(enableGlass: boolean = true): uiMaterial.Material {
+  static controlMaterial(enableGlass: boolean = true, lightColor: string = '#66FFFFFF'): uiMaterial.Material {
+    if (!FlTheme.glassEnabled(enableGlass)) {
+      return uiMaterial.Material.empty;
+    }
+    return new uiMaterial.ImmersiveMaterial({
+      style: uiMaterial.ImmersiveStyle.REGULAR,
+      colorInvert: false,
+      interactive: true,
+      applyShadow: true,
+      lightEffect: { color: lightColor },
+    });
+  }
+
+  /** 卡片级材质：常规厚度并带系统投影，用于页面主卡片。 */
+  static cardMaterial(enableGlass: boolean): uiMaterial.Material {
     if (!FlTheme.glassEnabled(enableGlass)) {
       return uiMaterial.Material.empty;
     }
@@ -193,6 +207,38 @@ export class FlTheme {
       interactive: false,
       applyShadow: true,
     });
+  }
+
+  /** 次级块材质：更薄且不带投影，用于卡片内的分组块、输入框与标签。 */
+  static blockMaterial(enableGlass: boolean): uiMaterial.Material {
+    if (!FlTheme.glassEnabled(enableGlass)) {
+      return uiMaterial.Material.empty;
+    }
+    return new uiMaterial.ImmersiveMaterial({
+      style: uiMaterial.ImmersiveStyle.THIN,
+      colorInvert: false,
+      interactive: false,
+      applyShadow: false,
+    });
+  }
+
+  /** 可点按胶囊材质：薄材质 + 交互形变 + 光感按压反馈。 */
+  static chipMaterial(enableGlass: boolean, lightColor: string = '#66FFFFFF'): uiMaterial.Material {
+    if (!FlTheme.glassEnabled(enableGlass)) {
+      return uiMaterial.Material.empty;
+    }
+    return new uiMaterial.ImmersiveMaterial({
+      style: uiMaterial.ImmersiveStyle.THIN,
+      colorInvert: false,
+      interactive: true,
+      applyShadow: false,
+      lightEffect: { color: lightColor },
+    });
+  }
+
+  /** 给颜色叠加透明度，用于环境光场渐变。 */
+  static tint(color: string, alphaHex: string): string {
+    return alphaColor(color, alphaHex);
   }
 
   static sheetMaterial(enableGlass: boolean = true): uiMaterial.Material | undefined {
