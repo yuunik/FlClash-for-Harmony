@@ -21,6 +21,14 @@ Load the project skill, it encodes conventions this repository already paid for:
 - `references/arkts-restrictions.md` — syntax ArkTS rejects, state-decorator
   selection.
 - `references/semantic-ui.md` — page structure, accessibility, token rules.
+- [`.agents/skills/harmony-next/SKILL.md`](.agents/skills/harmony-next/SKILL.md)
+  — offline HarmonyOS API lookup. Read it when the missing piece is a signature,
+  a component attribute, a permission or a since-version, instead of answering
+  from memory. Only the modules `entry/` imports and the components it renders
+  are vendored; the rest of the upstream library stays out of Git and syncs into
+  the ignored `references/library/` on demand:
+  `pwsh -File .agents/skills/harmony-next/scripts/sync-references.ps1 -Status`.
+  `-Vendored` restores the vendored set, `-Pattern` pulls one area.
 
 The skill is adapted from the `harmonyos-app` skill (majiayu000/claude-arsenal,
 MIT) and `harmony-arkts` (Mindrally/skills, Apache-2.0), plus Huawei's ArkTS
