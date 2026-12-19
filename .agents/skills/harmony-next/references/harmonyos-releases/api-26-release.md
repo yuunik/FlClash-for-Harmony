@@ -31,4 +31,4 @@
 
 1. 获取 API 26.0.0 Release 的官方 API 文档包并保留来源版本信息。
 2. 将新增或变更页面放入 `JsEtsAPIReference/`，同时重建 `INDEX.md`、`KITS.md` 和 `TASK_MAP.md`。
-3. 更新 README、`SKILL.md` 的覆盖范围，并运行 `check_packaging_docs.py`、`reference_compat.py` 和测试套件。
+3. 更新 README、`SKILL.md` 的覆盖范围。本仓库不打包上游的文档校验脚本，也没有测试套件；改动以 hvigor 构建结果为准。

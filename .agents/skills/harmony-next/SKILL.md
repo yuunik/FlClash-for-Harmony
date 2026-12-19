@@ -25,14 +25,16 @@ three reference files for one question.
 
 | Root | Contents | Committed |
 | --- | --- | --- |
-| `references/` (this skill) | the lean subset ported for this project: the `@kit`/`@ohos` modules `entry/src/main/ets` imports, the ArkUI components and universal-attribute pages it renders with, the API 26 note, and the NDK, signing, CLI and log guides | yes |
+| `references/` (this skill) | the project-tailored API subset: the `@kit`/`@ohos` modules `entry/src/main/ets` imports, the ArkUI components and universal-attribute pages it renders with, the API 26 note, plus the generic upstream guides (app model, multi-device, continuation, performance, publishing, Hypium testing, quick start), copyable templates, and the IDE/emulator playbooks | yes |
 | `references/library/` | the complete upstream library (~4,250 files, ~74 MB) after a sync | no, gitignored |
 
-The subset is deliberately small: a document is vendored only when this app's
-code imports the module or renders the component. Everything else is fetched on
-demand, so a path can be listed in `references/INDEX.md` and still be absent from
-disk; that is what `scripts/sync-references.ps1` is for. Do not grow the tracked
-subset without a reason in the diff.
+The project-tailored API subset stays deliberately small: an API page is vendored
+only when this app's code imports the module or renders the component. The generic
+guides, templates and playbooks are kept on disk because they answer concept and
+workflow questions without an API lookup. Everything else is fetched on demand, so
+a path can be listed in `references/INDEX.md` and still be absent from disk; that
+is what `scripts/sync-references.ps1` is for. Do not grow the tracked API subset
+without a reason in the diff.
 
 Resolve a document path by trying `references/<path>` first and
 `references/library/<path>` second. `references/INDEX.md` catalogs the **whole**
@@ -73,6 +75,14 @@ not `Select-String` across `references/` to find prose.
 | Network state, HTTP, TCP proxy | `@ohos.net.connection`, `@ohos.net.http`, `@ohos.net.vpnExtension` |
 | API 26 changes and deprecations | `harmonyos-releases/api-26-release.md`, `topics/misc/版本兼容适配.md` |
 | Signing, hdc, logs, DevEco | `ideGuides/应用签名指南.md`, `ideGuides/调试与日志分析.md`, `ideGuides/命令行工具指南.md` |
+| App model, package structure, concurrency | `appBasics/应用基础与包结构.md`, `appBasics/应用模型与并发.md` |
+| Multi-device, responsive layout, breakpoints | `multiDevice/一次开发多端部署指南.md` |
+| Continuation, cross-device handoff | `continuation/自由流转与跨端协同指南.md` |
+| Performance, profiler, jank, startup | `performanceAndStandards/性能调优与Profiler指南.md`, `performanceAndStandards/应用体验与性能规范.md` |
+| Publishing, AppGallery submission | `publishing/应用上架与发布指南.md` |
+| Testing, Hypium, UI/unit tests | `testing/应用测试与Hypium指南.md` |
+| Empty-ability scaffold, copyable fixture | `quickStart/ets/minimal-project-scaffold.md`, `templates/empty-ability-app/`; Rust/NAPI bridge: `templates/ndk-rust-ui/` |
+| Emulator/HVD, WebView CDP, IDE private tools | `ideGuides/DevEco模拟器私有接口与AI自动化.md`, `ideGuides/ArkWeb WebView CDP调试与字段到达证明.md`, `ideGuides/DevEco Studio IDE私有接口与AI自动化.md`, `ideGuides/运行与环境配置指南.md` |
 
 ## Answer constraints
 
@@ -114,11 +124,43 @@ already listed in `references/LOCAL.md`. Never commit the library, and never
 promote a file from it into the tracked subset without saying so in the reply and
 in the commit message.
 
+## Reference wrappers (scripts/)
+
+Resolve this skill's directory once as `HARMONY_NEXT_SKILL_DIR` (the folder that
+contains this `SKILL.md`); do not assume `harmony-next/` sits at the repo root.
+
+Three Python 3 wrappers back the IDE/emulator playbooks. They are environment
+helpers, **not** this project's build gate: the gate is the `hvigorw` command in
+`AGENTS.md`, which must end with `BUILD SUCCESSFUL`. They need a Python 3
+interpreter on `PATH`; on a machine without DevEco Studio / an emulator installed
+they return a `blocked` / `missingConfig` status instead of pretending the action
+succeeded.
+
+| User intent | Script | First command |
+| --- | --- | --- |
+| Download, install, configure, or validate HarmonyOS Command Line Tools | `commandline_tools_manager.py` | `python3 "$HARMONY_NEXT_SKILL_DIR/scripts/commandline_tools_manager.py" doctor --json` |
+| List, clone, diagnose, or launch local DevEco HVD instances | `hvd_manager.py` | `python3 "$HARMONY_NEXT_SKILL_DIR/scripts/hvd_manager.py" doctor --json` |
+| Collect bounded HDC device evidence or diagnose WebView DevTools forwarding | `device_evidence_bundle.py` | `python3 "$HARMONY_NEXT_SKILL_DIR/scripts/device_evidence_bundle.py" doctor --json` |
+
+Boundaries:
+
+- DevEco / HVD / hdc discovery falls back to environment variables
+  (`DEVECO_SDK_HOME`, `HARMONY_HVD_ROOT`, `HARMONY_EMULATOR`, `HARMONY_HDC`, …);
+  do not invent equivalent paths or flags when the wrapper reports a blocked config.
+- Some upstream private-interface probes target the macOS DevEco `.app` bundle; on
+  Windows those probes do not activate and the wrapper reports the missing config.
+- Evidence capture does not install, uninstall, start, stop, or mutate apps.
+- If a wrapper is blocked, fall back to the official CLI: `hdc list targets -v`,
+  `hdc -t <target> shell uitest dumpLayout`, `screenCap`, `file recv`, `bm dump`,
+  `aa dump`, bounded `hilog`.
+
 ## Maintenance
 
-The subset is pinned to `linhay/harmony-next.skills` v1.3.47 (`e0fa56f`,
-2026-12-09). To refresh, pass the new commit to `-Ref`, re-run `-Vendored` to
-rewrite the same lean subset from the new snapshot, regenerate `references/LOCAL.md`
+The vendored set is pinned to `linhay/harmony-next.skills` v1.3.47 (`e0fa56f`,
+2026-12-09): the API subset, the generic guides and templates, and the three
+wrapper scripts. To refresh, pass the new commit to `-Ref`, re-run `-Vendored` to
+rewrite the same API subset from the new snapshot, regenerate `references/LOCAL.md`
 with `-LocalIndex`, and commit the diff under `.agents/skills/harmony-next/`.
-Re-check the subset against the app's imports and component usage at the same
-time: a module the code stopped importing no longer earns its place.
+Re-check the API subset against the app's imports and component usage at the same
+time: a module the code stopped importing no longer earns its place. Keep a
+wrapper only while a bundled playbook calls it; drop one that becomes unused.

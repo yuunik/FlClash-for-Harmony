@@ -42,6 +42,7 @@ Module prefixes for those kits: `@ohos.app.ability.`, `@ohos.arkui.`,
 - **Security** — `@ohos.abilityAccessCtrl` (permissions), `@ohos.security.` (huks, cert).
 - **NDK** — `ndkGuides/NDK开发与Node-API指南.md`, `topics/**/*.h.md`, `templates/ndk-rust-ui/`.
 - **Publishing / testing / multi-device** — `publishing/`, `testing/`, `multiDevice/`, `continuation/`.
+- **Scaffold / fixtures** — `quickStart/ets/minimal-project-scaffold.md`, `templates/empty-ability-app/`.
 
 ## Search recipes
 

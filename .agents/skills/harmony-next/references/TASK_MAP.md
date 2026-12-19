@@ -70,7 +70,10 @@ list of what is bundled today.
 - Keywords: `签名` `证书` `Profile` `模拟器` `真机` `调试` `断点` `日志` `HiLog` `命令行` `hdc` `ohpm` `hvigor`
 - Files: `ideGuides/应用签名指南.md`, `ideGuides/调试与日志分析.md`,
   `ideGuides/命令行工具指南.md`, `ideGuides/运行与环境配置指南.md`,
-  `ideGuides/DevEco模拟器私有接口与AI自动化.md`
+  `ideGuides/DevEco模拟器私有接口与AI自动化.md`,
+  `ideGuides/ArkWeb WebView CDP调试与字段到达证明.md`,
+  `ideGuides/DevEco Studio IDE私有接口与AI自动化.md`,
+  `ideGuides/AI辅助编程指南.md`
 
 ## App basics, architecture, multi-device
 
