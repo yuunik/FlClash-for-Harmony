@@ -357,16 +357,6 @@ struct Index {
       .borderRadius(18)
       .backgroundColor(this.palette.card)
       .systemMaterial(FlTheme.blockMaterial(this.settings.liquidGlass))
-    } else if (this.vpnState === VpnState.RUNNING) {
-      TopActionIcon({
-        glyph: GlyphName.Check,
-        palette: this.palette,
-        glass: FlTheme.glassEnabled(this.settings.liquidGlass),
-        btnSize: 36,
-        onTap: () => {
-          this.store.refreshExitInfo();
-        },
-      })
     } else if (this.vpnState === VpnState.FAILED) {
       Stack({ alignContent: Alignment.Center }) {
         FlGlyph({
