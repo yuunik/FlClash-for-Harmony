@@ -1,99 +1,78 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-make_splash_assets.py
-=====================
-
-用已定稿的 Squircle 应用图标派生开屏启动页素材，保证「开屏 = 图标底材铺满整屏 + 中央标识」：
-
-- splash_bg.png   ：只用图标外围底材拟合出的平滑极光场，铺满 1080x1920。
-                    不用模糊整图的做法，避免把中央标识糊成「重影」。
-- splash_logo.png ：图标本体（丝带 + 圆环 + 横杠）按径向羽化裁出，叠在拟合底上边缘不可见。
-- 同时打印背景平均色，供 color.json 的 start_window_background / splash_background 使用。
-
-用法：python make_splash_assets.py <icon_light.png> <icon_dark.png> <输出目录>
-"""
 
 import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 
-W, H = 1080, 1920
-LOGO_BOX = 1056          # 标识贴图边长
-FADE_START = 0.72        # 径向羽化起点（占半径比例）
-FIT_DEGREE = 3           # 底材曲面拟合的多项式阶数
-RING = 0.14              # 只用外围 14% 环带参与拟合
+VIEW = 240.0
+LOGO_SIZE = 512
+PREVIEW_W, PREVIEW_H = 1080, 1920
+PREVIEW_LOGO_SIZE = 396
+SUPERSAMPLE = 8
 
+SHIFT_X = 120.0 - (36.52 + 203.18) / 2.0
+SHIFT_Y = 120.0 - (8.31 + 231.08) / 2.0
 
-def fit_plate(icon: Image.Image, size: int = 384) -> np.ndarray:
-    """
-    用图标外围环带的像素拟合一个低阶多项式曲面作为「纯底材」。
-    这样中央标识（丝带/圆环/横杠）不会以任何形式进入背景。
-    """
-    small = icon.resize((size, size), Image.LANCZOS)
-    arr = np.asarray(small).astype(np.float64)
-    rgb, a = arr[..., :3], arr[..., 3]
+SHAPES = (
+    (59.68 + SHIFT_X, 100.95 + SHIFT_Y, 180.02 + SHIFT_X, 31.47 + SHIFT_Y, 23.16, 8.31 + SHIFT_Y, 124.11 + SHIFT_Y, (0x72, 0x6B, 0xF1), (0x5B, 0x5E, 0xE1)),
+    (90.56 + SHIFT_X, 154.43 + SHIFT_Y, 150.74 + SHIFT_X, 119.69 + SHIFT_Y, 23.16, 96.53 + SHIFT_Y, 177.59 + SHIFT_Y, (0x41, 0x83, 0xF2), (0x1C, 0x76, 0xE0)),
+    (121.44 + SHIFT_X, 207.92 + SHIFT_Y, 121.44 + SHIFT_X, 207.92 + SHIFT_Y, 23.16, 184.76 + SHIFT_Y, 231.08 + SHIFT_Y, (0x66, 0xB6, 0xF4), (0x4F, 0xA8, 0xE1)),
+)
 
-    yy, xx = np.mgrid[0:size, 0:size]
-    u = xx / (size - 1) * 2 - 1
-    v = yy / (size - 1) * 2 - 1
-    border = (np.minimum.reduce([xx, yy, size - 1 - xx, size - 1 - yy]) < size * RING) & (a > 200)
-
-    terms = [(i, j) for i in range(FIT_DEGREE + 1) for j in range(FIT_DEGREE + 1) if i + j <= FIT_DEGREE]
-    A = np.stack([(u ** i) * (v ** j) for i, j in terms], axis=-1)
-    A_fit = A[border]
-    coef = [np.linalg.lstsq(A_fit, rgb[border][:, c], rcond=None)[0] for c in range(3)]
-    field = np.stack([A @ coef[c] for c in range(3)], axis=-1)
-    return np.clip(field, 0, 255)
+THEMES = {
+    "light": (0xF7, 0xF9, 0xFB),
+    "dark": (0x12, 0x12, 0x12),
+}
 
 
-def plate_to_screen(field: np.ndarray) -> Image.Image:
-    """把方形底材场按「铺满高度再横向裁切」的规则映射到 1080x1920。"""
-    img = Image.fromarray(field.astype(np.uint8), mode="RGB")
-    big = img.resize((H, H), Image.BICUBIC)
-    left = (big.width - W) // 2
-    return big.crop((left, 0, left + W, H)).filter(ImageFilter.GaussianBlur(3))
+def render_logo(size: int) -> Image.Image:
+    hi = size * SUPERSAMPLE
+    coord = (np.arange(hi, dtype=np.float64) + 0.5) * (VIEW / hi)
+    px, py = np.meshgrid(coord, coord)
+    rgba = np.zeros((hi, hi, 4), dtype=np.float64)
+
+    for ax, ay, bx, by, r, gy0, gy1, c0, c1 in SHAPES:
+        vx, vy = bx - ax, by - ay
+        len_sq = vx * vx + vy * vy
+        if len_sq > 0.0:
+            t_seg = np.clip(((px - ax) * vx + (py - ay) * vy) / len_sq, 0.0, 1.0)
+        else:
+            t_seg = 0.0
+        dx = px - (ax + t_seg * vx)
+        dy = py - (ay + t_seg * vy)
+        mask = (dx * dx + dy * dy) <= (r * r)
+        t_grad = np.clip((py - gy0) / (gy1 - gy0), 0.0, 1.0)
+        for ch in range(3):
+            rgba[..., ch] = np.where(mask, c0[ch] + (c1[ch] - c0[ch]) * t_grad, rgba[..., ch])
+        rgba[..., 3] = np.where(mask, 255.0, rgba[..., 3])
+
+    reshaped = rgba.reshape(size, SUPERSAMPLE, size, SUPERSAMPLE, 4)
+    alpha = reshaped[..., 3].mean(axis=(1, 3))
+    weights = reshaped[..., 3:4] / 255.0
+    w_sum = weights.sum(axis=(1, 3))
+    rgb_premul = (reshaped[..., :3] * weights).sum(axis=(1, 3))
+    rgb = np.divide(rgb_premul, w_sum, out=np.zeros_like(rgb_premul), where=w_sum > 0)
+    out = np.dstack([np.round(rgb), np.round(alpha)]).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(out, mode="RGBA")
 
 
-def radial_logo(icon: Image.Image) -> Image.Image:
-    logo = icon.resize((LOGO_BOX, LOGO_BOX), Image.LANCZOS)
-    arr = np.asarray(logo).astype(np.float32)
-    yy, xx = np.mgrid[0:LOGO_BOX, 0:LOGO_BOX]
-    c = (LOGO_BOX - 1) / 2.0
-    r = np.sqrt((xx - c) ** 2 + (yy - c) ** 2) / (LOGO_BOX / 2.0)
-    ramp = np.clip(1.0 - (r - FADE_START) / (1.0 - FADE_START), 0.0, 1.0)
-    ramp = ramp * ramp * (3 - 2 * ramp)
-    arr[..., 3] *= ramp
-    return Image.fromarray(arr.astype(np.uint8), mode="RGBA")
+def main(argv: list) -> int:
+    out_dir = argv[1] if len(argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "splash")
+    os.makedirs(out_dir, exist_ok=True)
+    logo = render_logo(LOGO_SIZE)
+    preview_logo = render_logo(PREVIEW_LOGO_SIZE)
 
-
-def build(icon_path: str, out_dir: str, key: str) -> None:
-    icon = Image.open(icon_path).convert("RGBA")
-    bg = plate_to_screen(fit_plate(icon))
-    logo = radial_logo(icon)
-
-    bg_path = os.path.join(out_dir, f"splash_bg_{key}.png")
-    logo_path = os.path.join(out_dir, f"splash_logo_{key}.png")
-    bg.save(bg_path, optimize=True)
-    logo.save(logo_path, optimize=True)
-
-    preview = bg.convert("RGBA")
-    preview.alpha_composite(logo, ((W - LOGO_BOX) // 2, (H - LOGO_BOX) // 2))
-    preview.convert("RGB").save(os.path.join(out_dir, f"splash_preview_{key}.png"), optimize=True)
-
-    mean = np.asarray(bg).reshape(-1, 3).mean(axis=0)
-    print(f"[{key}] {bg_path} + {logo_path}  平均色=#{int(mean[0]):02X}{int(mean[1]):02X}{int(mean[2]):02X}")
-
-
-def main(argv):
-    if len(argv) < 4:
-        print(__doc__)
-        return 2
-    os.makedirs(argv[3], exist_ok=True)
-    build(argv[1], argv[3], "light")
-    build(argv[2], argv[3], "dark")
+    for key, bg_rgb in THEMES.items():
+        logo_path = os.path.join(out_dir, f"splash_logo_{key}.png")
+        logo.save(logo_path, optimize=True)
+        canvas = Image.new("RGBA", (PREVIEW_W, PREVIEW_H), (*bg_rgb, 255))
+        ox = (PREVIEW_W - PREVIEW_LOGO_SIZE) // 2
+        oy = (PREVIEW_H - PREVIEW_LOGO_SIZE) // 2
+        canvas.alpha_composite(preview_logo, (ox, oy))
+        canvas.convert("RGB").save(os.path.join(out_dir, f"splash_preview_{key}.png"), optimize=True)
     return 0
 
 

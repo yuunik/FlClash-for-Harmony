@@ -2,11 +2,11 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#FF4D3D7D"
+      "value": "#FF121212"
     },
     {
       "name": "splash_background",
-      "value": "#FF4D3D7D"
+      "value": "#FF121212"
     }
   ]
 }

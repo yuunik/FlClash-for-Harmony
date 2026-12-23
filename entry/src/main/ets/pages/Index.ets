@@ -34,7 +34,7 @@ const TAB_DASHBOARD: number = 0;
 const TAB_PROXIES: number = 1;
 const TAB_PROFILES: number = 2;
 const TAB_TOOLS: number = 3;
-const MIN_SPLASH_MS: number = 900;
+const MIN_SPLASH_MS: number = 420;
 
 interface TabItem {
   key: string;
@@ -812,6 +812,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(this.appReady ? this.palette.page : '#FFF7F7FA')
+    .backgroundColor(this.appReady ? this.palette.page : $r('app.color.splash_background'))
   }
 }

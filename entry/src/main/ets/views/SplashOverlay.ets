@@ -1,38 +1,24 @@
-const SPLASH_LOGO_HEIGHT: number = 340;
+const SPLASH_LOGO_SIZE: number = 132;
+const SPLASH_ENTER_MS: number = 160;
+const SPLASH_EXIT_MS: number = 220;
 
-/**
- * 开屏启动页。
- *
- * 整屏背景取自应用图标自身的底材（浅色珍珠白极光 / 深色深靛极光），
- * 中央只放图标里的标识（两条胶囊、圆环、蓝色横杠），不再出现图标方框。
- * 进入时背景淡入、标识轻微放大浮现；退出时整层淡出。
- */
 @Component
 export struct SplashOverlay {
-  @Prop @Watch('onExitingChange') exiting: boolean = false;
+  @Prop @Watch('handleExitingChange') exiting: boolean = false;
   onFinished?: () => void;
 
   @State private rootOpacity: number = 1;
-  @State private bgOpacity: number = 0;
   @State private logoOpacity: number = 0;
-  @State private logoScale: number = 0.94;
 
   private exitTimer: number = -1;
-  private exitStarted: boolean = false;
+  private hasExitStarted: boolean = false;
 
   aboutToAppear(): void {
     this.getUIContext().animateTo({
-      duration: 300,
-      curve: Curve.EaseOut,
-    }, () => {
-      this.bgOpacity = 1;
-    });
-    this.getUIContext().animateTo({
-      duration: 460,
+      duration: SPLASH_ENTER_MS,
       curve: Curve.EaseOut,
     }, () => {
       this.logoOpacity = 1;
-      this.logoScale = 1;
     });
   }
 
@@ -43,13 +29,13 @@ export struct SplashOverlay {
     }
   }
 
-  private onExitingChange(): void {
-    if (!this.exiting || this.exitStarted) {
+  private handleExitingChange(): void {
+    if (!this.exiting || this.hasExitStarted) {
       return;
     }
-    this.exitStarted = true;
+    this.hasExitStarted = true;
     this.getUIContext().animateTo({
-      duration: 280,
+      duration: SPLASH_EXIT_MS,
       curve: Curve.EaseOut,
     }, () => {
       this.rootOpacity = 0;
@@ -59,22 +45,23 @@ export struct SplashOverlay {
       if (this.onFinished !== undefined) {
         this.onFinished();
       }
-    }, 290);
+    }, SPLASH_EXIT_MS + 10);
+  }
+
+  @Builder
+  private LogoSection(): void {
+    Image($r('app.media.splash_logo'))
+      .width(SPLASH_LOGO_SIZE)
+      .height(SPLASH_LOGO_SIZE)
+      .objectFit(ImageFit.Contain)
+      .interpolation(ImageInterpolation.High)
+      .opacity(this.logoOpacity)
+      .accessibilityLevel('no')
   }
 
   build() {
     Stack({ alignContent: Alignment.Center }) {
-      Image($r('app.media.splash_bg'))
-        .width('100%')
-        .height('100%')
-        .objectFit(ImageFit.Cover)
-        .opacity(this.bgOpacity)
-
-      Image($r('app.media.splash_logo'))
-        .height(SPLASH_LOGO_HEIGHT)
-        .objectFit(ImageFit.Contain)
-        .opacity(this.logoOpacity)
-        .scale({ x: this.logoScale, y: this.logoScale })
+      this.LogoSection()
     }
     .width('100%')
     .height('100%')
