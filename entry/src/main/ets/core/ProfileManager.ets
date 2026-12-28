@@ -1,5 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
+import { util } from '@kit.ArkTS';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { http } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -499,27 +500,22 @@ export class ProfileManager {
     if (uris.length === 0) {
       return false;
     }
-    let raw = '';
+    let raw: string = '';
     try {
-      const src = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      const src: fileIo.File = await fileIo.open(uris[0], fileIo.OpenMode.READ_ONLY);
       try {
-        const stat = fileIo.statSync(src.fd);
-        const buf = new ArrayBuffer(Math.max(1, stat.size));
-        const readLen = fileIo.readSync(src.fd, buf);
-        const slice = buf.slice(0, readLen);
-        const bytes = new Uint8Array(slice);
-        let out = '';
-        for (let i = 0; i < bytes.length; i++) {
-          out += String.fromCharCode(bytes[i]);
-        }
+        const stat: fileIo.Stat = await fileIo.stat(src.fd);
+        const buf: ArrayBuffer = new ArrayBuffer(Math.max(1, stat.size));
+        const readLen: number = await fileIo.read(src.fd, buf);
+        const decoder: util.TextDecoder = util.TextDecoder.create('utf-8', { fatal: true });
         try {
-          raw = decodeURIComponent(escape(out));
+          raw = decoder.decodeToString(new Uint8Array(buf, 0, readLen));
         } catch (_decodeErr) {
-          raw = fileIo.readTextSync(uris[0]);
+          raw = await fileIo.readText(uris[0]);
         }
       } finally {
         try {
-          fileIo.closeSync(src);
+          await fileIo.close(src);
         } catch (_closeErr) {
           hilog.warn(LOG_DOMAIN, LOG_TAG, 'importBackup close source failed');
         }
